@@ -1,0 +1,22 @@
+name: 知识点纠错
+description: 发现笔记/答案有错误？请告诉我
+title: "[纠错] "
+labels: [correction]
+body:
+  - type: input
+    id: file
+    attributes:
+      label: 文件位置
+      placeholder: 例如 02-data-structures/ch4-trees-graphs.md
+    validations:
+      required: true
+  - type: textarea
+    id: detail
+    attributes:
+      label: 哪里错了
+      placeholder: 第几节 / 第几题，正确应该是什么
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: "感谢指正！确认后会尽快更新 🙏"

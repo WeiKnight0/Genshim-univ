@@ -1,0 +1,36 @@
+name: notes-check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  markdown-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 检查 Markdown 文件是否存在空文件
+        run: |
+          echo "扫描空文件..."
+          find . -name "*.md" -size 0 -print | tee /tmp/empty.txt
+          test ! -s /tmp/empty.txt
+      - name: 检查是否有未闭合的代码块
+        run: |
+          python - <<'EOF'
+          import pathlib, sys
+          bad = []
+          for p in pathlib.Path('.').rglob('*.md'):
+              if '.git' in p.parts:
+                  continue
+              text = p.read_text(encoding='utf-8')
+              if text.count('```') % 2:
+                  bad.append(str(p))
+          if bad:
+              print('未闭合的代码块:', bad)
+              sys.exit(1)
+          print('所有代码块闭合正常')
+          EOF
+      - name: 统计字数
+        run: python scripts/word_count.py
