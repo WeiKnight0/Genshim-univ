@@ -1,0 +1,27 @@
+create pstat.h with struct pstat
+
+add tickets/inuse/ticks variable to struct proc in proc.h
+
+move ptable to proc.h:
+#include "spinlock.h"
+in spinlock.h:
+#pragma once
+
+add system call to sysproc.c: int settickets(int tickets)
+
+add system call to sysproc.c int getpinfo(pstat* p)
+
+3.modify proc scheduling algorithm in proc.c
+3.1 func schedule:::MAIN!!!
+the schedule function is the default schedule algorithm of xv6
+when a process is chosen: ticks+= \delta_ticks;inuse=1;
+print info to stdout
+3.2 func fork
+when alloc: ticks=0;tickets=1;
+3.3 func wait/exit
+set tickets=0;
+
+4.create test program in test_lottery.c
+
+
+
