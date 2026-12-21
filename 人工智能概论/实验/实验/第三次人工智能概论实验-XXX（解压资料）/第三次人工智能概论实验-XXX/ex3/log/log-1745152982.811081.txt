@@ -1,0 +1,120 @@
+BOS take care . EOS
+BOS 照 顾 好 自 己 。 EOS
+translation: 照 顾 好 。
+
+BOS wait here . EOS
+BOS 在 这 等 着 。 EOS
+translation: 等 一 等 。
+
+BOS well done ! EOS
+BOS 做 得 好 ！ EOS
+translation: 做 得 好 ！
+
+BOS he UNK me . EOS
+BOS 他 向 我 施 压 。 EOS
+translation: 他 给 我 。
+
+BOS he studied hard . EOS
+BOS 他 努 力 學 習 。 EOS
+translation: 他 努 力 学 习 。
+
+BOS he UNK easily . EOS
+BOS 他 很 容 易 觉 得 累 。 EOS
+translation: 他 很 容 易 。
+
+BOS he tends to lie . EOS
+BOS 他 企 图 说 谎 。 EOS
+translation: 他 開 始 说 谎 。
+
+BOS he was very old . EOS
+BOS 他 很 老 。 EOS
+translation: 他 很 年 轻 。
+
+BOS do you have kids ? EOS
+BOS 你 們 有 小 孩 嗎 ? EOS
+translation: 你 有 孩 子 們 的 孩 子 嗎 ？
+
+BOS do you like snow ? EOS
+BOS 你 喜 欢 雪 吗 ？ EOS
+translation: 你 喜 欢 雪 吗 ？
+
+BOS do you live here ? EOS
+BOS 你 住 這 裡 嗎 ? EOS
+translation: 你 在 這 裡 嗎 ？
+
+BOS do you need help ? EOS
+BOS 你 需 要 幫 助 嗎 ？ EOS
+translation: 你 需 要 幫 忙 嗎 ？
+
+BOS do you trust her ? EOS
+BOS 你 相 信 她 嗎 ? EOS
+translation: 你 相 信 她 吗 ？
+
+BOS she 's my classmate . EOS
+BOS 她 是 我 的 同 學 。 EOS
+translation: 她 是 我 的 行 李 。
+
+BOS tom died in battle . EOS
+BOS 湯 姆 在 戰 鬥 中 死 了 。 EOS
+translation: 湯 姆 死 於 世 界 中 国 。
+
+BOS when will you leave ? EOS
+BOS 你 什 么 时 候 离 开 ？ EOS
+translation: 你 什 么 时 候 开 始 ？
+
+BOS she 's very beautiful . EOS
+BOS 她 非 常 漂 亮 。 EOS
+translation: 她 很 漂 亮 。
+
+BOS should we be worried ? EOS
+BOS 我 們 應 該 要 擔 心 嗎 ？ EOS
+translation: 我 们 应 该 担 心 吗 ？
+
+BOS some bugs were fixed . EOS
+BOS 一 些 程 式 錯 誤 被 改 正 了 。 EOS
+translation: 一 些 被 偷 了 。
+
+BOS your answer is wrong . EOS
+BOS 你 的 回 答 是 错 的 。 EOS
+translation: 你 的 回 答 了 。
+
+BOS that looks like blood . EOS
+BOS 那 看 起 来 像 血 。 EOS
+translation: 那 看 起 来 很 高 。
+
+BOS do you have a tv ? EOS
+BOS 你 有 电 视 吗 ？ EOS
+translation: 你 有 电 视 吗 ？
+
+BOS do you own a gun ? EOS
+BOS 你 拥 有 枪 支 吗 ？ EOS
+translation: 你 自 己 的 票 嗎 ？
+
+BOS that 's a good idea . EOS
+BOS 那 是 一 個 好 主 意 。 EOS
+translation: 那 是 一 個 好 的 主 意 。
+
+BOS that 's a good plan . EOS
+BOS 那 是 一 個 很 好 的 計 劃 。 EOS
+translation: 那 是 个 很 好 的 计 划 。
+
+BOS i built a new house . EOS
+BOS 我 盖 了 栋 新 房 子 。 EOS
+translation: 我 是 个 新 房 子 。
+
+BOS i can come at three . EOS
+BOS 我 三 點 鐘 可 以 來 。 EOS
+translation: 我 来 三 个 。
+
+BOS your dog is very big . EOS
+BOS 您 的 狗 非 常 胖 。 EOS
+translation: 你 的 狗 非 常 重 要 大 。
+
+BOS your dog is very big . EOS
+BOS 你 的 狗 非 常 胖 。 EOS
+translation: 你 的 狗 非 常 很 大 。
+
+BOS that is useless to me . EOS
+BOS 那 對 我 沒 有 用 處 。 EOS
+translation: 那 是 我 看 看 不 。
+

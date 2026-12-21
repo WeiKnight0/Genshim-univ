@@ -1,0 +1,42 @@
+BOS take care . EOS
+BOS 照 顾 好 自 己 。 EOS
+translation: 照 顧 照 顧 。
+
+BOS wait here . EOS
+BOS 在 这 等 着 。 EOS
+translation: 在 這 裡 等 等 待 在 這 裡 。
+
+BOS well done ! EOS
+BOS 做 得 好 ！ EOS
+translation: 做 完 成 了 好 的 好 啊 。
+
+BOS he UNK me . EOS
+BOS 他 向 我 施 压 。 EOS
+translation: 他 把 我 送 了 我 。
+
+BOS he studied hard . EOS
+BOS 他 努 力 學 習 。 EOS
+translation: 他 努 力 學 習 英 文 。
+
+BOS he UNK easily . EOS
+BOS 他 很 容 易 觉 得 累 。 EOS
+translation: 他 很 容 易 服 上 。
+
+BOS he tends to lie . EOS
+BOS 他 企 图 说 谎 。 EOS
+translation: 他 拒 绝 说 谎 。
+
+BOS he was very old . EOS
+BOS 他 很 老 。 EOS
+translation: 他 很 老 。
+
+BOS do you have kids ? EOS
+BOS 你 們 有 小 孩 嗎 ? EOS
+translation: 你 有 小 孩 子 嗎 ？
+
+BOS do you like snow ? EOS
+BOS 你 喜 欢 雪 吗 ？ EOS
+translation: 你 喜 歡 雪 了 嗎 ？
+
+BOS do you live here ? EOS
+BOS 你 住 這 裡 嗎 ? EOS
