@@ -16,6 +16,7 @@
 | `../04-ai-intro/examples/alpha_beta.py` | AI 导论 第 1 章 | Minimax 与 α-β 剪枝 |
 | `../04-ai-intro/examples/decision_tree_gain.py` | AI 导论 第 2 章 | 信息增益 / 基尼指数 |
 | `quiz_bank.py` | 全科 | 选择题自测工具 |
+| `../02-data-structures/extra-exercises.md` | 数据结构 | 补充练习题（带答案） |
 
 > 所有脚本只依赖 Python 标准库，Python 3.8+ 直接跑。
 
