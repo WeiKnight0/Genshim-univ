@@ -1,0 +1,151 @@
+%==============================%
+% 2025 数字图像处理实验报告模板
+%==============================%
+\documentclass[UTF8,12pt]{ctexart}   % 中文 Article，字号 12pt
+
+%---------- 页面布局 ----------%
+\usepackage[margin=2.54cm,left=3.17cm,right=3.17cm]{geometry}
+
+%---------- 图表支持 ----------%
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{floatrow}         % 图表 caption 格式
+\floatsetup[figure]{capposition=bottom}
+\floatsetup[table]{capposition=top}
+
+%---------- 代码抄录 ----------%
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{amssymb,mathrsfs,amsmath}
+\usepackage{bbding}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+
+\geometry{a4paper,left=2cm,right=2cm,top=2.5cm,bottom=2.5cm}
+
+\usepackage{parskip}
+\setlength{\parskip}{0.3\baselineskip}
+\setlength{\parindent}{2em}
+
+\usepackage{enumitem}
+% 或者更精细的控制：
+\setlist{
+  noitemsep,
+  topsep=1pt,
+  partopsep=0pt,
+  parsep=0pt,
+  itemsep=1pt,
+  leftmargin=*
+}
+
+\newcommand{\conv}{\bigstar}
+\newcommand{\cor}{\raisebox{-0.5ex}{\FiveStarOpen}} % 更向下调整
+
+\lstset{
+    numbers=left, 
+    numberstyle= \tiny, 
+    keywordstyle= \color{ blue!70},%设置关键字颜色
+    commentstyle= \color{red!50!green!50!blue!50}, %设置注释颜色
+    frame=shadowbox, % 阴影效果
+    rulesepcolor= \color{ red!20!green!20!blue!20} ,
+    escapeinside=``, % 英文分号中可写入中文
+    xleftmargin=2em, %距离左边界2em
+    aboveskip=1em,
+    framexleftmargin=2em,
+    basicstyle=\ttfamily,
+    columns=fullflexible,%可以自动换行
+    linewidth=1\linewidth, %设置代码块与行同宽
+    breaklines=true,%在单词边界处换行。
+    showstringspaces=false, %去掉空格时产生的下划的空格标志, 设置为true则出现
+    breakatwhitespace=true,%可以在空格处换行
+    escapechar=`%设置转义字符为反引号
+}
+
+\newcommand{\id}{XXX}
+\newcommand{\name}{XXX}
+\newcommand{\xhxm}{学号：\id \quad 姓名：\name}
+
+
+%---------- 其他美化 ----------%
+\usepackage{amsmath}
+\usepackage{booktabs}         % 三线表
+\usepackage{hyperref}         % 超链接
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=blue,
+  citecolor=cyan
+}
+
+\newcommand{\titlee}{数字图像处理第X次实验报告}
+
+%---------- 页眉页脚 ----------%
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\kaishu\small \titlee}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+%---------- 信息区 ----------%
+\newcommand{\stuid}{{\CJKunderline{\hspace{6em}}}}   % 学号
+\newcommand{\stuname}{{\CJKunderline{\hspace{6em}}}} % 姓名
+
+%==============================%
+\begin{document}
+%==============================%
+
+\begin{center}
+  \LARGE\bfseries \titlee
+\end{center}
+
+\vspace{1em}
+
+\begin{center}
+  \large\kaishu \xhxm
+\end{center}
+
+
+\vspace{2em}
+
+%---------- 实验题目 ----------%
+\section{实验题目}
+
+%---------- 实验环境 ----------%
+\section{实验环境}
+
+\begin{itemize}
+  \item 操作系统：Windows 11
+  \item 编程语言：Python 3.13
+  \item 主要软件包：OpenCV、NumPy、Matplotlib、Pillow （仅用于图像读取，未使用自带的图像处理库函数进行图像处理）
+\end{itemize}
+
+
+\section{实验内容与方法}
+\subsection{实验1}
+
+\subsubsection{实现流程}
+
+\subsubsection{实验代码}
+
+%---------- 实验结果与分析 ----------%
+\subsubsection{实验结果与分析}
+
+\subsection{实验2}
+
+\subsubsection{实现流程}
+
+\subsubsection{实验代码}
+
+%---------- 实验结果与分析 ----------%
+\subsubsection{实验结果与分析}
+
+
+%---------- 总结与思考 ----------%
+\section{总结与思考}
+总结实验过程中遇到的问题、解决方案及后续可改进方向。
+
+
+%==============================%
+\end{document}
+%==============================%
