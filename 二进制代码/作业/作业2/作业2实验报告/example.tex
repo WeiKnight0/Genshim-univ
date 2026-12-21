@@ -1,0 +1,1571 @@
+%==============================%
+% 2025 数字图像处理实验报告模板
+%==============================%
+\documentclass[UTF8,12pt]{ctexart}   % 中文 Article，字号 12pt
+
+%---------- 页面布局 ----------%
+\usepackage[margin=2.54cm,left=3.17cm,right=3.17cm]{geometry}
+
+%---------- 图表支持 ----------%
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{floatrow}         % 图表 caption 格式
+\floatsetup[figure]{capposition=bottom}
+\floatsetup[table]{capposition=top}
+
+%---------- 代码抄录 ----------%
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{geometry}
+\usepackage{amssymb,mathrsfs,amsmath}
+\usepackage{bbding}
+
+\geometry{a4paper,left=2cm,right=2cm,top=2.5cm,bottom=2.5cm}
+
+\lstset{
+    backgroundcolor=\color{gray!10},
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!50!black},
+    stringstyle=\color{red},
+    showstringspaces=false
+}
+
+\newcommand{\id}{XXX}
+\newcommand{\name}{XXX}
+\newcommand{\xhxm}{学号：\id \quad 姓名：\name}
+
+
+%---------- 其他美化 ----------%
+\usepackage{amsmath}
+\usepackage{booktabs}         % 三线表
+\usepackage{hyperref}         % 超链接
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=blue,
+  citecolor=cyan
+}
+
+\newcommand{\titlee}{二进制代码分析作业2报告}
+
+%---------- 页眉页脚 ----------%
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\kaishu\small \titlee}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+%---------- 信息区 ----------%
+\newcommand{\stuid}{{\CJKunderline{\hspace{6em}}}}   % 学号
+\newcommand{\stuname}{{\CJKunderline{\hspace{6em}}}} % 姓名
+
+% 为了方便，定义的代码字体：\texttt-> \cd{}
+\newcommand{\cd}[1]{\texttt{#1}}
+
+
+\setmainfont{Times New Roman}
+\setCJKmainfont{SimSun}
+
+%==============================%
+\begin{document}
+%==============================%
+
+\begin{center}
+     \LARGE\bfseries \titlee
+\end{center}
+
+\vspace{1em}
+
+\begin{center}
+     \large\kaishu \xhxm
+\end{center}
+
+
+
+\vspace{2em}
+
+%---------- 实验环境 ----------%
+\section{解题环境}
+
+\begin{itemize}
+     \item 操作系统：Windows 11 / Ubuntu 16.04.3 LTS（虚拟机）
+     \item 相关工具：Windows Terminal、Oracle VM VirtualBox%、Wireshark、Ghidra、x64dbg、Burp Suite 等
+\end{itemize}
+
+%---------- Level2~Level8 ----------%
+\section{Level 2 $\sim$ Level 8 关卡解答步骤}
+
+%---------------- Level2 ----------------%
+\subsection{Level 2}
+使用已知的flag: \cd{84b34c124b2ba5ca224af8e33b077e9e} ，获取到 Level 2的访问权限，进入 Level 2。
+
+出现一个\cd{lvl2}，使用\cd{file}命令进行检查得到：
+\begin{lstlisting}[language=bash]
+binary@binary-VirtualBox:~/code/chapter5$ file lvl2
+lvl2: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 2.6.32, BuildID[sha1]=457d7940f6a73d6505db1f022071ee7368b67ce9, stripped
+\end{lstlisting}
+说明这是一个ELF可执行文件。
+
+获取提示，发现Combine the parts；运行程序发现，程序会随机输出2位16进制数，推测使用了某种随机数生成函数，结合提示，猜测flag由多个2位16进制数组成，每次运行程序会输出其中一部分。
+
+使用\cd{objdump}进行反汇编，在\cd{.text}段中找到相关代码片段，发现使用了\cd{rand()}函数生成随机数：
+\begin{lstlisting}
+0000000000400500 <.text>:
+  400500:	48 83 ec 08          	sub    $0x8,%rsp
+  400504:	31 ff                	xor    %edi,%edi
+  400506:	e8 c5 ff ff ff       	callq  4004d0 <time@plt>
+  40050b:	89 c7                	mov    %eax,%edi
+  40050d:	e8 ae ff ff ff       	callq  4004c0 <srand@plt>
+  400512:	e8 c9 ff ff ff       	callq  4004e0 <rand@plt>
+  400517:	99                   	cltd   
+  400518:	c1 ea 1c             	shr    $0x1c,%edx
+  40051b:	01 d0                	add    %edx,%eax
+  40051d:	83 e0 0f             	and    $0xf,%eax
+  400520:	29 d0                	sub    %edx,%eax
+  400522:	48 98                	cltq   
+  400524:	48 8b 3c c5 60 10 60 	mov    0x601060(,%rax,8),%rdi
+  40052b:	00 
+  40052c:	e8 6f ff ff ff       	callq  4004a0 <puts@plt>
+  400531:	31 c0                	xor    %eax,%eax
+  400533:	48 83 c4 08          	add    $0x8,%rsp
+  400537:	c3                   	retq   
+  400538:	0f 1f 84 00 00 00 00 	nopl   0x0(%rax,%rax,1)
+  40053f:	00 
+  400540:	31 ed                	xor    %ebp,%ebp
+  400542:	49 89 d1             	mov    %rdx,%r9
+  400545:	5e                   	pop    %rsi
+  400546:	48 89 e2             	mov    %rsp,%rdx
+  400549:	48 83 e4 f0          	and    $0xfffffffffffffff0,%rsp
+  40054d:	50                   	push   %rax
+  40054e:	54                   	push   %rsp
+  40054f:	49 c7 c0 b0 06 40 00 	mov    $0x4006b0,%r8
+  400556:	48 c7 c1 40 06 40 00 	mov    $0x400640,%rcx
+  40055d:	48 c7 c7 00 05 40 00 	mov    $0x400500,%rdi
+  400564:	e8 47 ff ff ff       	callq  4004b0 <__libc_start_main@plt>
+\end{lstlisting}
+
+通过分析可知，程序使用当前时间作为随机数种子，调用\cd{rand()}函数生成随机数，并对结果进行了一些位运算处理，最终结果存储在\cd{rax}寄存器中。
+程序从\cd{0x601060}地址开始的数组中，根据生成的随机数索引，在\cd{0x601060 + 8 \texttimes \%rax}的位置取出对应的字符串进行输出。
+
+运用gdb调试，直接读取 \*\cd{0x601060}的内容，并以字符串形式打印：
+\begin{lstlisting}
+(gdb) x/20s *0x601060
+0x4006c4:       "03"
+0x4006c7:       "4f"
+0x4006ca:       "c4"
+0x4006cd:       "f6"
+0x4006d0:       "a5"
+0x4006d3:       "36"
+0x4006d6:       "f2"
+0x4006d9:       "bf"
+0x4006dc:       "74"
+0x4006df:       "f8"
+0x4006e2:       "d6"
+0x4006e5:       "d3"
+0x4006e8:       "81"
+0x4006eb:       "6c"
+0x4006ee:       "df"
+0x4006f1:       "88"
+0x4006f4:       "\001\033\003;0"
+0x4006fa:       ""
+0x4006fb:       ""
+0x4006fc:       "\005"
+\end{lstlisting}
+
+可以得出，flag为：\cd{034fc4f6a536f2bf74f8d6d3816cdf88}。对oracle提交该flag，成功进入 Level 3。
+
+\subsection{Level 3}
+
+提交后，进入 Level 3，出现一个\cd{lvl3}文件，使用\cd{file}命令检查：
+\begin{lstlisting}
+./lvl3: ERROR: ELF 64-bit LSB executable, Motorola Coldfire, version 1 (Novell Modesto) error reading (Invalid argument)
+\end{lstlisting}
+说明这是一个损坏的ELF文件。
+
+获取提示，发现Fix four broken things，说明需要修复该ELF文件的四个损坏的地方。
+
+首先检查ELF文件头，使用\cd{readelf -h}命令查看\cd{lvl3}文件的ELF头信息：
+\begin{lstlisting}
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 0b 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            Novell - Modesto
+  ABI Version:                       0
+  Type:                              EXEC (Executable file)
+  Machine:                           Motorola Coldfire
+  Version:                           0x1
+  Entry point address:               0x4005d0
+  Start of program headers:          4022250974 (bytes into file)
+  Start of section headers:          4480 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           56 (bytes)
+  Number of program headers:         9
+  Size of section headers:           64 (bytes)
+  Number of section headers:         29
+  Section header string table index: 28
+\end{lstlisting}
+
+为了对比，使用\cd{readelf -h}命令查看\cd{oracle}的ELF头信息：
+\begin{lstlisting}
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              EXEC (Executable file)
+  Machine:                           Advanced Micro Devices X86-64
+  Version:                           0x1
+  Entry point address:               0x400d00
+  Start of program headers:          64 (bytes into file)
+  Start of section headers:          8824 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           56 (bytes)
+  Number of program headers:         9
+  Size of section headers:           64 (bytes)
+  Number of section headers:         29
+  Section header string table index: 28
+\end{lstlisting}
+
+通过对比发现，\cd{lvl3}文件的ELF头中存在以下三个问题：
+\begin{enumerate}
+     \item OS/ABI 字段错误，应该为 UNIX - System V，而不是 Novell - Modesto。
+     \item Machine 字段错误，应该为 Advanced Micro Devices X86-64，而不是 Motorola Coldfire。
+     \item Entry point address 字段错误，应该为 64，而不是 4022250974。
+\end{enumerate}
+
+使用\cd{xxd}工具对\cd{lvl3}文件转成文本，使用vim进行修改。修改前：
+\begin{lstlisting}
+00000000: 7f45 4c46 0201 010b 0000 0000 0000 0000  .ELF............
+00000010: 0200 3400 0100 0000 d005 4000 0000 0000  ..4.......@.....
+00000020: dead beef 0000 0000 8011 0000 0000 0000  ................
+00000030: 0000 0000 4000 3800 0900 4000 1d00 1c00  ....@.8...@.....
+\end{lstlisting}
+修改后：
+\begin{lstlisting}
+00000000: 7f45 4c46 0201 0100 0000 0000 0000 0000  .ELF............
+00000010: 0200 3e00 0100 0000 d005 4000 0000 0000  ..>.......@.....
+00000020: 4000 0000 0000 0000 8011 0000 0000 0000  @...............
+00000030: 0000 0000 4000 3800 0900 4000 1d00 1c00  ....@.8...@.....
+\end{lstlisting}
+
+保存后，再使用\cd{xxd -r}命令将文本转换回二进制文件。此时运行文件，得到flag：
+\begin{lstlisting}
+0e2ada7381d04d4d2ed31be82b121aa3  ./lvl3-1
+\end{lstlisting}
+对oracle提交该flag，发现不对，说明还有一个损坏的地方没有修复。
+
+对\cd{lvl3-1}文件使用\cd{objdump}进行反汇编：
+\begin{lstlisting}
+
+./lvl3-1:     file format elf64-x86-64
+
+
+Disassembly of section .init:
+
+00000000004004c0 <.init>:
+  4004c0:	48 83 ec 08          	sub    $0x8,%rsp
+  4004c4:	48 8b 05 2d 0b 20 00 	mov    0x200b2d(%rip),%rax        # 600ff8 <__strncat_chk@plt+0x200ac8>
+  4004cb:	48 85 c0             	test   %rax,%rax
+  4004ce:	74 05                	je     4004d5 <__strcat_chk@plt-0x1b>
+  4004d0:	e8 6b 00 00 00       	callq  400540 <__strncat_chk@plt+0x10>
+  4004d5:	48 83 c4 08          	add    $0x8,%rsp
+  4004d9:	c3                   	retq   
+
+Disassembly of section .plt:
+
+00000000004004e0 <__strcat_chk@plt-0x10>:
+  4004e0:	ff 35 22 0b 20 00    	pushq  0x200b22(%rip)        # 601008 <__strncat_chk@plt+0x200ad8>
+  4004e6:	ff 25 24 0b 20 00    	jmpq   *0x200b24(%rip)        # 601010 <__strncat_chk@plt+0x200ae0>
+  4004ec:	0f 1f 40 00          	nopl   0x0(%rax)
+
+00000000004004f0 <__strcat_chk@plt>:
+  4004f0:	ff 25 22 0b 20 00    	jmpq   *0x200b22(%rip)        # 601018 <__strncat_chk@plt+0x200ae8>
+  4004f6:	68 00 00 00 00       	pushq  $0x0
+  4004fb:	e9 e0 ff ff ff       	jmpq   4004e0 <__strcat_chk@plt-0x10>
+
+0000000000400500 <__stack_chk_fail@plt>:
+  400500:	ff 25 1a 0b 20 00    	jmpq   *0x200b1a(%rip)        # 601020 <__strncat_chk@plt+0x200af0>
+  400506:	68 01 00 00 00       	pushq  $0x1
+  40050b:	e9 d0 ff ff ff       	jmpq   4004e0 <__strcat_chk@plt-0x10>
+
+0000000000400510 <system@plt>:
+  400510:	ff 25 12 0b 20 00    	jmpq   *0x200b12(%rip)        # 601028 <__strncat_chk@plt+0x200af8>
+  400516:	68 02 00 00 00       	pushq  $0x2
+  40051b:	e9 c0 ff ff ff       	jmpq   4004e0 <__strcat_chk@plt-0x10>
+
+0000000000400520 <__libc_start_main@plt>:
+  400520:	ff 25 0a 0b 20 00    	jmpq   *0x200b0a(%rip)        # 601030 <__strncat_chk@plt+0x200b00>
+  400526:	68 03 00 00 00       	pushq  $0x3
+  40052b:	e9 b0 ff ff ff       	jmpq   4004e0 <__strcat_chk@plt-0x10>
+
+0000000000400530 <__strncat_chk@plt>:
+  400530:	ff 25 02 0b 20 00    	jmpq   *0x200b02(%rip)        # 601038 <__strncat_chk@plt+0x200b08>
+  400536:	68 04 00 00 00       	pushq  $0x4
+  40053b:	e9 a0 ff ff ff       	jmpq   4004e0 <__strcat_chk@plt-0x10>
+
+Disassembly of section .plt.got:
+
+0000000000400540 <.plt.got>:
+  400540:	ff 25 b2 0a 20 00    	jmpq   *0x200ab2(%rip)        # 600ff8 <__strncat_chk@plt+0x200ac8>
+  400546:	66 90                	xchg   %ax,%ax
+
+Disassembly of section .fini:
+
+0000000000400744 <.fini>:
+  400744:	48 83 ec 08          	sub    $0x8,%rsp
+  400748:	48 83 c4 08          	add    $0x8,%rsp
+  40074c:	c3                   	retq   
+\end{lstlisting}
+
+观察发现，没有\cd{.text}段的内容，说明第四个损坏的地方是缺失了\cd{.text}段。
+
+使用\cd{readelf -S ./lvl3-1}查看节区表：
+\begin{lstlisting}
+There are 29 section headers, starting at offset 0x1180:
+
+Section Headers:
+  [Nr] Name              Type             Address           Offset
+       Size              EntSize          Flags  Link  Info  Align
+  [ 0]                   NULL             0000000000000000  00000000
+       0000000000000000  0000000000000000           0     0     0
+  [ 1] .interp           PROGBITS         0000000000400238  00000238
+       000000000000001c  0000000000000000   A       0     0     1
+  [ 2] .note.ABI-tag     NOTE             0000000000400254  00000254
+       0000000000000020  0000000000000000   A       0     0     4
+  [ 3] .note.gnu.build-i NOTE             0000000000400274  00000274
+       0000000000000024  0000000000000000   A       0     0     4
+  [ 4] .gnu.hash         GNU_HASH         0000000000400298  00000298
+       000000000000001c  0000000000000000   A       5     0     8
+  [ 5] .dynsym           DYNSYM           00000000004002b8  000002b8
+       00000000000000a8  0000000000000018   A       6     1     8
+  [ 6] .dynstr           STRTAB           0000000000400360  00000360
+       0000000000000081  0000000000000000   A       0     0     1
+  [ 7] .gnu.version      VERSYM           00000000004003e2  000003e2
+       000000000000000e  0000000000000002   A       5     0     2
+  [ 8] .gnu.version_r    VERNEED          00000000004003f0  000003f0
+       0000000000000040  0000000000000000   A       6     1     8
+  [ 9] .rela.dyn         RELA             0000000000400430  00000430
+       0000000000000018  0000000000000018   A       5     0     8
+  [10] .rela.plt         RELA             0000000000400448  00000448
+       0000000000000078  0000000000000018  AI       5    24     8
+  [11] .init             PROGBITS         00000000004004c0  000004c0
+       000000000000001a  0000000000000000  AX       0     0     4
+  [12] .plt              PROGBITS         00000000004004e0  000004e0
+       0000000000000060  0000000000000010  AX       0     0     16
+  [13] .plt.got          PROGBITS         0000000000400540  00000540
+       0000000000000008  0000000000000000  AX       0     0     8
+  [14] .text             NOBITS           0000000000400550  00000550
+       00000000000001f2  0000000000000000  AX       0     0     16
+  [15] .fini             PROGBITS         0000000000400744  00000744
+       0000000000000009  0000000000000000  AX       0     0     4
+  [16] .rodata           PROGBITS         0000000000400750  00000750
+       000000000000000c  0000000000000000   A       0     0     4
+  [17] .eh_frame_hdr     PROGBITS         000000000040075c  0000075c
+       0000000000000034  0000000000000000   A       0     0     4
+  [18] .eh_frame         PROGBITS         0000000000400790  00000790
+       0000000000000104  0000000000000000   A       0     0     8
+  [19] .init_array       INIT_ARRAY       0000000000600e10  00000e10
+       0000000000000008  0000000000000000  WA       0     0     8
+  [20] .fini_array       FINI_ARRAY       0000000000600e18  00000e18
+       0000000000000008  0000000000000000  WA       0     0     8
+  [21] .jcr              PROGBITS         0000000000600e20  00000e20
+       0000000000000008  0000000000000000  WA       0     0     8
+  [22] .dynamic          DYNAMIC          0000000000600e28  00000e28
+       00000000000001d0  0000000000000010  WA       6     0     8
+  [23] .got              PROGBITS         0000000000600ff8  00000ff8
+       0000000000000008  0000000000000008  WA       0     0     8
+  [24] .got.plt          PROGBITS         0000000000601000  00001000
+       0000000000000040  0000000000000008  WA       0     0     8
+  [25] .data             PROGBITS         0000000000601040  00001040
+       0000000000000010  0000000000000000  WA       0     0     8
+  [26] .bss              NOBITS           0000000000601050  00001050
+       0000000000000008  0000000000000000  WA       0     0     1
+  [27] .comment          PROGBITS         0000000000000000  00001050
+       0000000000000034  0000000000000001  MS       0     0     1
+  [28] .shstrtab         STRTAB           0000000000000000  00001084
+       00000000000000fc  0000000000000000           0     0     1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), l (large)
+  I (info), L (link order), G (group), T (TLS), E (exclude), x (unknown)
+  O (extra OS processing required) o (OS specific), p (processor specific)
+\end{lstlisting}
+
+可以看到，\cd{.text}段的类型被错误地标记为\cd{NOBITS}，应该修改为\cd{PROGBITS}。
+
+使用命令\cd{hexdump -C ./lvl3-1 -s 0x550 -n 512}查看\cd{.text}段内容，发现不为空。说明只是节区表中的类型标记错误。
+只需要修改节区表中\cd{.text}段的类型标记即可。
+
+首先计算\cd{.text}段在节区表中的偏移位置，段表从偏移\cd{0x1180}开始，每个节区表项大小为64字节，\cd{.text}段是第14个节区，因此偏移位置为：
+\[
+     4480 + 14 \times 64 = 5376 = 0x1500
+\]
+在 ELF 段头结构中，类型字段位于每个节区表项的第5个字节（偏移4），因此需要修改的具体偏移位置为：
+\[
+     0x1500 + 4 = 0x1504
+\]
+
+使用命令
+\begin{lstlisting}
+printf '\x01' | dd of=./lvl3-1 bs=1 seek=5380 count=1 conv=notrunc
+\end{lstlisting}
+
+将该位置的值修改为\cd{0x01}，表示\cd{PROGBITS}类型。
+
+运行文件，得到flag：
+\begin{lstlisting}
+3a5c381e40d2fffd95ba4452a0fb4a40  ./lvl3-1
+\end{lstlisting}
+对oracle提交该flag，成功进入 Level 4。
+
+%---------------- Level4 ----------------%
+\subsection{Level 4}
+对oracle提交该flag，得到一个lvl4文件，使用\cd{file}命令检查，发现是一个ELF可执行文件。
+运行文件，发现没有任何输出。使用objdump进行反汇编，结果如下：
+\begin{lstlisting}
+
+./lvl4:     file format elf64-x86-64
+
+
+Disassembly of section .init:
+
+0000000000400428 <.init>:
+  400428:       48 83 ec 08             sub    $0x8,%rsp
+  40042c:       48 8b 05 c5 0b 20 00    mov    0x200bc5(%rip),%rax        # 600ff8 <__libc_start_main@plt+0x200b78>
+  400433:       48 85 c0                test   %rax,%rax
+  400436:       74 05                   je     40043d <setenv@plt-0x23>
+  400438:       e8 53 00 00 00          callq  400490 <__libc_start_main@plt+0x10>
+  40043d:       48 83 c4 08             add    $0x8,%rsp
+  400441:       c3                      retq
+
+Disassembly of section .plt:
+
+0000000000400450 <setenv@plt-0x10>:
+  400450:       ff 35 b2 0b 20 00       pushq  0x200bb2(%rip)        # 601008 <__libc_start_main@plt+0x200b88>
+  400456:       ff 25 b4 0b 20 00       jmpq   *0x200bb4(%rip)        # 601010 <__libc_start_main@plt+0x200b90>
+  40045c:       0f 1f 40 00             nopl   0x0(%rax)
+
+0000000000400460 <setenv@plt>:
+  400460:       ff 25 b2 0b 20 00       jmpq   *0x200bb2(%rip)        # 601018 <__libc_start_main@plt+0x200b98>
+  400466:       68 00 00 00 00          pushq  $0x0
+  40046b:       e9 e0 ff ff ff          jmpq   400450 <setenv@plt-0x10>
+
+0000000000400470 <__stack_chk_fail@plt>:
+  400470:       ff 25 aa 0b 20 00       jmpq   *0x200baa(%rip)        # 601020 <__libc_start_main@plt+0x200ba0>
+  400476:       68 01 00 00 00          pushq  $0x1
+  40047b:       e9 d0 ff ff ff          jmpq   400450 <setenv@plt-0x10>
+
+0000000000400480 <__libc_start_main@plt>:
+  400480:       ff 25 a2 0b 20 00       jmpq   *0x200ba2(%rip)        # 601028 <__libc_start_main@plt+0x200ba8>
+  400486:       68 02 00 00 00          pushq  $0x2
+  40048b:       e9 c0 ff ff ff          jmpq   400450 <setenv@plt-0x10>
+
+Disassembly of section .plt.got:
+
+0000000000400490 <.plt.got>:
+  400490:       ff 25 62 0b 20 00       jmpq   *0x200b62(%rip)        # 600ff8 <__libc_start_main@plt+0x200b78>
+  400496:       66 90                   xchg   %ax,%ax
+
+Disassembly of section .text:
+
+00000000004004a0 <.text>:
+  4004a0:       48 83 ec 38             sub    $0x38,%rsp
+  4004a4:       64 48 8b 04 25 28 00    mov    %fs:0x28,%rax
+  4004ab:       00 00
+  4004ad:       48 89 44 24 28          mov    %rax,0x28(%rsp)
+  4004b2:       31 c0                   xor    %eax,%eax
+  4004b4:       48 b8 6e 54 72 0b 12    movabs $0x544a15120b72546e,%rax
+  4004bb:       15 4a 54
+  4004be:       c6 44 24 20 00          movb   $0x0,0x20(%rsp)
+  4004c3:       48 89 04 24             mov    %rax,(%rsp)
+  4004c7:       48 b8 57 51 05 0b 1e    movabs $0x5540501e0b055157,%rax
+  4004ce:       50 40 55
+  4004d1:       48 89 44 24 08          mov    %rax,0x8(%rsp)
+  4004d6:       48 b8 0b 54 54 51 5c    movabs $0x545d5c5c5154540b,%rax
+  4004dd:       5c 5d 54
+  4004e0:       48 89 44 24 10          mov    %rax,0x10(%rsp)
+  4004e5:       48 b8 49 17 17 71 07    movabs $0x691f5e0771171749,%rax
+  4004ec:       5e 1f 69
+  4004ef:       48 89 44 24 18          mov    %rax,0x18(%rsp)
+  4004f4:       31 c0                   xor    %eax,%eax
+  4004f6:       66 2e 0f 1f 84 00 00    nopw   %cs:0x0(%rax,%rax,1)
+  4004fd:       00 00 00
+  400500:       0f b6 14 04             movzbl (%rsp,%rax,1),%edx
+  400504:       32 90 d8 06 40 00       xor    0x4006d8(%rax),%dl
+  40050a:       88 14 04                mov    %dl,(%rsp,%rax,1)
+  40050d:       48 83 c0 01             add    $0x1,%rax
+  400511:       48 83 f8 20             cmp    $0x20,%rax
+  400515:       75 e9                   jne    400500 <__libc_start_main@plt+0x80>
+  400517:       ba 01 00 00 00          mov    $0x1,%edx
+  40051c:       48 89 e6                mov    %rsp,%rsi
+  40051f:       bf 00 07 40 00          mov    $0x400700,%edi
+  400524:       e8 37 ff ff ff          callq  400460 <setenv@plt>
+  400529:       31 c0                   xor    %eax,%eax
+  40052b:       48 8b 4c 24 28          mov    0x28(%rsp),%rcx
+  400530:       64 48 33 0c 25 28 00    xor    %fs:0x28,%rcx
+  400537:       00 00
+  400539:       75 05                   jne    400540 <__libc_start_main@plt+0xc0>
+  40053b:       48 83 c4 38             add    $0x38,%rsp
+  40053f:       c3                      retq
+  400540:       e8 2b ff ff ff          callq  400470 <__stack_chk_fail@plt>
+  400545:       66 2e 0f 1f 84 00 00    nopw   %cs:0x0(%rax,%rax,1)
+  40054c:       00 00 00
+  40054f:       90                      nop
+  400550:       31 ed                   xor    %ebp,%ebp
+  400552:       49 89 d1                mov    %rdx,%r9
+  400555:       5e                      pop    %rsi
+  400556:       48 89 e2                mov    %rsp,%rdx
+  400559:       48 83 e4 f0             and    $0xfffffffffffffff0,%rsp
+  40055d:       50                      push   %rax
+  40055e:       54                      push   %rsp
+  40055f:       49 c7 c0 c0 06 40 00    mov    $0x4006c0,%r8
+  400566:       48 c7 c1 50 06 40 00    mov    $0x400650,%rcx
+  40056d:       48 c7 c7 a0 04 40 00    mov    $0x4004a0,%rdi
+  400574:       e8 07 ff ff ff          callq  400480 <__libc_start_main@plt>
+  400579:       f4                      hlt
+  40057a:       66 0f 1f 44 00 00       nopw   0x0(%rax,%rax,1)
+  400580:       b8 47 10 60 00          mov    $0x601047,%eax
+  400585:       55                      push   %rbp
+  400586:       48 2d 40 10 60 00       sub    $0x601040,%rax
+  40058c:       48 83 f8 0e             cmp    $0xe,%rax
+  400590:       48 89 e5                mov    %rsp,%rbp
+  400593:       76 1b                   jbe    4005b0 <__libc_start_main@plt+0x130>
+  400595:       b8 00 00 00 00          mov    $0x0,%eax
+  40059a:       48 85 c0                test   %rax,%rax
+  40059d:       74 11                   je     4005b0 <__libc_start_main@plt+0x130>
+  40059f:       5d                      pop    %rbp
+  4005a0:       bf 40 10 60 00          mov    $0x601040,%edi
+  4005a5:       ff e0                   jmpq   *%rax
+  4005a7:       66 0f 1f 84 00 00 00    nopw   0x0(%rax,%rax,1)
+  4005ae:       00 00
+  4005b0:       5d                      pop    %rbp
+  4005b1:       c3                      retq
+  4005b2:       0f 1f 40 00             nopl   0x0(%rax)
+  4005b6:       66 2e 0f 1f 84 00 00    nopw   %cs:0x0(%rax,%rax,1)
+  4005bd:       00 00 00
+  4005c0:       be 40 10 60 00          mov    $0x601040,%esi
+  4005c5:       55                      push   %rbp
+  4005c6:       48 81 ee 40 10 60 00    sub    $0x601040,%rsi
+  4005cd:       48 c1 fe 03             sar    $0x3,%rsi
+  4005d1:       48 89 e5                mov    %rsp,%rbp
+  4005d4:       48 89 f0                mov    %rsi,%rax
+  4005d7:       48 c1 e8 3f             shr    $0x3f,%rax
+  4005db:       48 01 c6                add    %rax,%rsi
+  4005de:       48 d1 fe                sar    %rsi
+  4005e1:       74 15                   je     4005f8 <__libc_start_main@plt+0x178>
+  4005e3:       b8 00 00 00 00          mov    $0x0,%eax
+  4005e8:       48 85 c0                test   %rax,%rax
+  4005eb:       74 0b                   je     4005f8 <__libc_start_main@plt+0x178>
+  4005ed:       5d                      pop    %rbp
+  4005ee:       bf 40 10 60 00          mov    $0x601040,%edi
+  4005f3:       ff e0                   jmpq   *%rax
+  4005f5:       0f 1f 00                nopl   (%rax)
+  4005f8:       5d                      pop    %rbp
+  4005f9:       c3                      retq
+  4005fa:       66 0f 1f 44 00 00       nopw   0x0(%rax,%rax,1)
+  400600:       80 3d 39 0a 20 00 00    cmpb   $0x0,0x200a39(%rip)        # 601040 <__libc_start_main@plt+0x200bc0>
+  400607:       75 11                   jne    40061a <__libc_start_main@plt+0x19a>
+  400609:       55                      push   %rbp
+  40060a:       48 89 e5                mov    %rsp,%rbp
+  40060d:       e8 6e ff ff ff          callq  400580 <__libc_start_main@plt+0x100>
+  400612:       5d                      pop    %rbp
+  400613:       c6 05 26 0a 20 00 01    movb   $0x1,0x200a26(%rip)        # 601040 <__libc_start_main@plt+0x200bc0>
+  40061a:       f3 c3                   repz retq
+  40061c:       0f 1f 40 00             nopl   0x0(%rax)
+  400620:       bf 20 0e 60 00          mov    $0x600e20,%edi
+  400625:       48 83 3f 00             cmpq   $0x0,(%rdi)
+  400629:       75 05                   jne    400630 <__libc_start_main@plt+0x1b0>
+  40062b:       eb 93                   jmp    4005c0 <__libc_start_main@plt+0x140>
+  40062d:       0f 1f 00                nopl   (%rax)
+  400630:       b8 00 00 00 00          mov    $0x0,%eax
+  400635:       48 85 c0                test   %rax,%rax
+  400638:       74 f1                   je     40062b <__libc_start_main@plt+0x1ab>
+  40063a:       55                      push   %rbp
+  40063b:       48 89 e5                mov    %rsp,%rbp
+  40063e:       ff d0                   callq  *%rax
+  400640:       5d                      pop    %rbp
+  400641:       e9 7a ff ff ff          jmpq   4005c0 <__libc_start_main@plt+0x140>
+  400646:       66 2e 0f 1f 84 00 00    nopw   %cs:0x0(%rax,%rax,1)
+  40064d:       00 00 00
+  400650:       41 57                   push   %r15
+  400652:       41 56                   push   %r14
+  400654:       41 89 ff                mov    %edi,%r15d
+  400657:       41 55                   push   %r13
+  400659:       41 54                   push   %r12
+  40065b:       4c 8d 25 ae 07 20 00    lea    0x2007ae(%rip),%r12        # 600e10 <__libc_start_main@plt+0x200990>
+  400662:       55                      push   %rbp
+  400663:       48 8d 2d ae 07 20 00    lea    0x2007ae(%rip),%rbp        # 600e18 <__libc_start_main@plt+0x200998>
+  40066a:       53                      push   %rbx
+  40066b:       49 89 f6                mov    %rsi,%r14
+  40066e:       49 89 d5                mov    %rdx,%r13
+  400671:       4c 29 e5                sub    %r12,%rbp
+  400674:       48 83 ec 08             sub    $0x8,%rsp
+  400678:       48 c1 fd 03             sar    $0x3,%rbp
+  40067c:       e8 a7 fd ff ff          callq  400428 <setenv@plt-0x38>
+  400681:       48 85 ed                test   %rbp,%rbp
+  400684:       74 20                   je     4006a6 <__libc_start_main@plt+0x226>
+  400686:       31 db                   xor    %ebx,%ebx
+  400688:       0f 1f 84 00 00 00 00    nopl   0x0(%rax,%rax,1)
+  40068f:       00
+  400690:       4c 89 ea                mov    %r13,%rdx
+  400693:       4c 89 f6                mov    %r14,%rsi
+  400696:       44 89 ff                mov    %r15d,%edi
+  400699:       41 ff 14 dc             callq  *(%r12,%rbx,8)
+  40069d:       48 83 c3 01             add    $0x1,%rbx
+  4006a1:       48 39 eb                cmp    %rbp,%rbx
+  4006a4:       75 ea                   jne    400690 <__libc_start_main@plt+0x210>
+  4006a6:       48 83 c4 08             add    $0x8,%rsp
+  4006aa:       5b                      pop    %rbx
+  4006ab:       5d                      pop    %rbp
+  4006ac:       41 5c                   pop    %r12
+  4006ae:       41 5d                   pop    %r13
+  4006b0:       41 5e                   pop    %r14
+  4006b2:       41 5f                   pop    %r15
+  4006b4:       c3                      retq
+  4006b5:       90                      nop
+  4006b6:       66 2e 0f 1f 84 00 00    nopw   %cs:0x0(%rax,%rax,1)
+  4006bd:       00 00 00
+  4006c0:       f3 c3                   repz retq
+
+Disassembly of section .fini:
+
+00000000004006c4 <.fini>:
+  4006c4:       48 83 ec 08             sub    $0x8,%rsp
+  4006c8:       48 83 c4 08             add    $0x8,%rsp
+  4006cc:       c3                      retq
+\end{lstlisting}
+
+观察\cd{.text}段的反汇编代码，发现程序不断地在将一段十六进制数字放入\%rax寄存器，并放在栈上。随后，通过一个循环对这些数字进行异或操作，最后调用\cd{setenv}函数。
+观察发现，\cd{setenv}函数的第一个参数是\%edi寄存器，其值为\cd{0x400700}。
+
+使用\cd{objdump -s --start-address=0x4006c0 --stop-address=0x400720 ./lvl4}查看该地址前后的内容，结果如下：
+\begin{lstlisting}
+Contents of section .text:
+ 4006c0 f3c3                                 ..
+Contents of section .fini:
+ 4006c4 4883ec08 4883c408 c3                 H...H....
+Contents of section .rodata:
+ 4006d0 01000200 00000000 58614468 742d2b31  ........XaDht-+1
+ 4006e0 3433323d 2f617334 3f303132 396d6b6c  432=/as4?0129mkl
+ 4006f0 71742140 636e7a5e 00000000 00000000  qt!@cnz^........
+ 400700 464c4147 00                          FLAG.
+Contents of section .eh_frame_hdr:
+ 400708 011b033b 34000000 05000000 48fdffff  ...;4.......H...
+ 400718 80000000 98fdffff                    ........
+\end{lstlisting}
+可以看到，地址\cd{0x400700}处存放的字符串为\cd{FLAG}，而\cd{FLAG}之前紧跟着字符串
+\begin{lstlisting}
+XaDht-+1432=/as4?0129mklqt!@cnz\^{}
+\end{lstlisting}
+
+阅读汇编代码可以发现，程序将这段字符串的每个字符与栈上的一段数据进行了异或操作，最终得到的结果作为环境变量\cd{FLAG}的值。由于手动还原这段异或操作较为麻烦，
+可以采取一些其他的方式来还原最终的flag值。这里采用gdb读取内存的方式来还原最终的flag值。
+
+首先，使用gdb运行程序，并在调用\cd{setenv}函数前设置断点：
+\begin{lstlisting}
+(gdb) b *0x40051f
+Breakpoint 1 at 0x40051f
+(gdb) run
+Starting program: /home/binary/code/chapter5/lvl4
+
+Breakpoint 1, 0x000000000040051f in ?? ()
+\end{lstlisting}
+
+然后，使用gdb的\cd{x/s}命令查看栈上存放的字符串内容：
+\begin{lstlisting}
+(gdb) x/s $rsp
+0x7fffffffe380: "656cf8aecb76113a4dece1688c61d0e7"
+\end{lstlisting}
+可以看到，最终的flag值为\cd{656cf8aecb76113a4dece1688c61d0e7}。
+对oracle提交该flag，成功进入 Level 5。
+
+%可以编写一个简单的Python脚本来模拟该过程，得到最终的flag值。
+
+
+%---------------- Level5 ----------------%
+\subsection{Level 5}
+对oracle提交该flag，得到一个lvl5文件，使用\cd{file}命令检查，发现是一个ELF可执行文件。
+运行文件，发现输出为\texttt{nothing to see here}。使用\texttt{./oracle 656cf8aecb76113a4dece1688c61d0e7 -h}获得提示为：
+\begin{lstlisting}
+   Secrets hidden in code unused
+The method of redirection is the key
+   Static rather than dynamically
+\end{lstlisting}
+
+使用objdump进行反汇编，.text段的反汇编结果如下：
+\begin{lstlisting}
+0000000000400500 <.text>:
+  400500:       48 83 ec 08             sub    $0x8,%rsp
+  400504:       bf 97 07 40 00          mov    $0x400797,%edi
+  400509:       e8 a2 ff ff ff          callq  4004b0 <puts@plt>
+  40050e:       b8 01 00 00 00          mov    $0x1,%eax
+  400513:       48 83 c4 08             add    $0x8,%rsp
+  400517:       c3                      retq
+  400518:       0f 1f 84 00 00 00 00    nopl   0x0(%rax,%rax,1)
+  40051f:       00
+  400520:       31 ed                   xor    %ebp,%ebp
+  400522:       49 89 d1                mov    %rdx,%r9
+  400525:       5e                      pop    %rsi
+  400526:       48 89 e2                mov    %rsp,%rdx
+  400529:       48 83 e4 f0             and    $0xfffffffffffffff0,%rsp
+  40052d:       50                      push   %rax
+  40052e:       54                      push   %rsp
+  40052f:       49 c7 c0 60 07 40 00    mov    $0x400760,%r8
+  400536:       48 c7 c1 f0 06 40 00    mov    $0x4006f0,%rcx
+  40053d:       48 c7 c7 00 05 40 00    mov    $0x400500,%rdi
+  400544:       e8 87 ff ff ff          callq  4004d0 <__libc_start_main@plt>
+  400549:       f4                      hlt
+  40054a:       66 0f 1f 44 00 00       nopw   0x0(%rax,%rax,1)
+  400550:       b8 4f 10 60 00          mov    $0x60104f,%eax
+  400555:       55                      push   %rbp
+  400556:       48 2d 48 10 60 00       sub    $0x601048,%rax
+  40055c:       48 83 f8 0e             cmp    $0xe,%rax
+  400560:       48 89 e5                mov    %rsp,%rbp
+  400563:       76 1b                   jbe    400580 <__printf_chk@plt+0xa0>
+  400565:       b8 00 00 00 00          mov    $0x0,%eax
+  40056a:       48 85 c0                test   %rax,%rax
+  40056d:       74 11                   je     400580 <__printf_chk@plt+0xa0>
+  40056f:       5d                      pop    %rbp
+  400570:       bf 48 10 60 00          mov    $0x601048,%edi
+  400575:       ff e0                   jmpq   *%rax
+  400577:       66 0f 1f 84 00 00 00    nopw   0x0(%rax,%rax,1)
+  40057e:       00 00
+  400580:       5d                      pop    %rbp
+  400581:       c3                      retq
+  400582:       0f 1f 40 00             nopl   0x0(%rax)
+  400586:       66 2e 0f 1f 84 00 00    nopw   %cs:0x0(%rax,%rax,1)
+  40058d:       00 00 00
+  400590:       be 48 10 60 00          mov    $0x601048,%esi
+  400595:       55                      push   %rbp
+  400596:       48 81 ee 48 10 60 00    sub    $0x601048,%rsi
+  40059d:       48 c1 fe 03             sar    $0x3,%rsi
+  4005a1:       48 89 e5                mov    %rsp,%rbp
+  4005a4:       48 89 f0                mov    %rsi,%rax
+  4005a7:       48 c1 e8 3f             shr    $0x3f,%rax
+  4005ab:       48 01 c6                add    %rax,%rsi
+  4005ae:       48 d1 fe                sar    %rsi
+  4005b1:       74 15                   je     4005c8 <__printf_chk@plt+0xe8>
+  4005b3:       b8 00 00 00 00          mov    $0x0,%eax
+  4005b8:       48 85 c0                test   %rax,%rax
+  4005bb:       74 0b                   je     4005c8 <__printf_chk@plt+0xe8>
+  4005bd:       5d                      pop    %rbp
+  4005be:       bf 48 10 60 00          mov    $0x601048,%edi
+  4005c3:       ff e0                   jmpq   *%rax
+  4005c5:       0f 1f 00                nopl   (%rax)
+  4005c8:       5d                      pop    %rbp
+  4005c9:       c3                      retq
+  4005ca:       66 0f 1f 44 00 00       nopw   0x0(%rax,%rax,1)
+  4005d0:       80 3d 71 0a 20 00 00    cmpb   $0x0,0x200a71(%rip)        # 601048 <__printf_chk@plt+0x200b68>
+  4005d7:       75 11                   jne    4005ea <__printf_chk@plt+0x10a>
+  4005d9:       55                      push   %rbp
+  4005da:       48 89 e5                mov    %rsp,%rbp
+  4005dd:       e8 6e ff ff ff          callq  400550 <__printf_chk@plt+0x70>
+  4005e2:       5d                      pop    %rbp
+  4005e3:       c6 05 5e 0a 20 00 01    movb   $0x1,0x200a5e(%rip)        # 601048 <__printf_chk@plt+0x200b68>
+  4005ea:       f3 c3                   repz retq
+  4005ec:       0f 1f 40 00             nopl   0x0(%rax)
+  4005f0:       bf 20 0e 60 00          mov    $0x600e20,%edi
+  4005f5:       48 83 3f 00             cmpq   $0x0,(%rdi)
+  4005f9:       75 05                   jne    400600 <__printf_chk@plt+0x120>
+  4005fb:       eb 93                   jmp    400590 <__printf_chk@plt+0xb0>
+  4005fd:       0f 1f 00                nopl   (%rax)
+  400600:       b8 00 00 00 00          mov    $0x0,%eax
+  400605:       48 85 c0                test   %rax,%rax
+  400608:       74 f1                   je     4005fb <__printf_chk@plt+0x11b>
+  40060a:       55                      push   %rbp
+  40060b:       48 89 e5                mov    %rsp,%rbp
+  40060e:       ff d0                   callq  *%rax
+  400610:       5d                      pop    %rbp
+  400611:       e9 7a ff ff ff          jmpq   400590 <__printf_chk@plt+0xb0>
+  400616:       66 2e 0f 1f 84 00 00    nopw   %cs:0x0(%rax,%rax,1)
+  40061d:       00 00 00
+  400620:       53                      push   %rbx
+  400621:       be 74 07 40 00          mov    $0x400774,%esi
+  400626:       bf 01 00 00 00          mov    $0x1,%edi
+  40062b:       48 83 ec 30             sub    $0x30,%rsp
+  40062f:       64 48 8b 04 25 28 00    mov    %fs:0x28,%rax
+  400636:       00 00
+  400638:       48 89 44 24 28          mov    %rax,0x28(%rsp)
+  40063d:       31 c0                   xor    %eax,%eax
+  40063f:       48 b8 10 60 21 33 15    movabs $0x6223331533216010,%rax
+  400646:       33 23 62
+  400649:       c6 44 24 20 00          movb   $0x0,0x20(%rsp)
+  40064e:       48 89 04 24             mov    %rax,(%rsp)
+  400652:       48 b8 45 65 76 34 41    movabs $0x6675364134766545,%rax
+  400659:       36 75 66
+  40065c:       48 89 44 24 08          mov    %rax,0x8(%rsp)
+  400661:       48 b8 17 67 75 64 10    movabs $0x6570331064756717,%rax
+  400668:       33 70 65
+  40066b:       48 89 44 24 10          mov    %rax,0x10(%rsp)
+  400670:       48 b8 18 35 76 62 11    movabs $0x6671671162763518,%rax
+  400677:       67 71 66
+  40067a:       48 89 44 24 18          mov    %rax,0x18(%rsp)
+  40067f:       8b 1c 25 40 05 40 00    mov    0x400540,%ebx
+  400686:       31 c0                   xor    %eax,%eax
+  400688:       89 da                   mov    %ebx,%edx
+  40068a:       e8 51 fe ff ff          callq  4004e0 <__printf_chk@plt>
+  40068f:       48 8d 54 24 20          lea    0x20(%rsp),%rdx
+  400694:       48 89 e0                mov    %rsp,%rax
+  400697:       66 0f 1f 84 00 00 00    nopw   0x0(%rax,%rax,1)
+  40069e:       00 00
+  4006a0:       31 18                   xor    %ebx,(%rax)
+  4006a2:       48 83 c0 04             add    $0x4,%rax
+  4006a6:       48 39 d0                cmp    %rdx,%rax
+  4006a9:       75 f5                   jne    4006a0 <__printf_chk@plt+0x1c0>
+  4006ab:       31 c0                   xor    %eax,%eax
+  4006ad:       48 89 e2                mov    %rsp,%rdx
+  4006b0:       be 82 07 40 00          mov    $0x400782,%esi
+  4006b5:       bf 01 00 00 00          mov    $0x1,%edi
+  4006ba:       e8 21 fe ff ff          callq  4004e0 <__printf_chk@plt>
+  4006bf:       31 c0                   xor    %eax,%eax
+  4006c1:       48 8b 4c 24 28          mov    0x28(%rsp),%rcx
+  4006c6:       64 48 33 0c 25 28 00    xor    %fs:0x28,%rcx
+  4006cd:       00 00
+  4006cf:       75 06                   jne    4006d7 <__printf_chk@plt+0x1f7>
+  4006d1:       48 83 c4 30             add    $0x30,%rsp
+  4006d5:       5b                      pop    %rbx
+  4006d6:       c3                      retq
+  4006d7:       e8 e4 fd ff ff          callq  4004c0 <__stack_chk_fail@plt>
+  4006dc:       0f 1f 40 00             nopl   0x0(%rax)
+  4006e0:       bf 97 07 40 00          mov    $0x400797,%edi
+  4006e5:       e9 c6 fd ff ff          jmpq   4004b0 <puts@plt>
+  4006ea:       66 0f 1f 44 00 00       nopw   0x0(%rax,%rax,1)
+  4006f0:       41 57                   push   %r15
+  4006f2:       41 56                   push   %r14
+  4006f4:       41 89 ff                mov    %edi,%r15d
+  4006f7:       41 55                   push   %r13
+  4006f9:       41 54                   push   %r12
+  4006fb:       4c 8d 25 0e 07 20 00    lea    0x20070e(%rip),%r12        # 600e10 <__printf_chk@plt+0x200930>
+  400702:       55                      push   %rbp
+  400703:       48 8d 2d 0e 07 20 00    lea    0x20070e(%rip),%rbp        # 600e18 <__printf_chk@plt+0x200938>
+  40070a:       53                      push   %rbx
+  40070b:       49 89 f6                mov    %rsi,%r14
+  40070e:       49 89 d5                mov    %rdx,%r13
+  400711:       4c 29 e5                sub    %r12,%rbp
+  400714:       48 83 ec 08             sub    $0x8,%rsp
+  400718:       48 c1 fd 03             sar    $0x3,%rbp
+  40071c:       e8 5f fd ff ff          callq  400480 <puts@plt-0x30>
+  400721:       48 85 ed                test   %rbp,%rbp
+  400724:       74 20                   je     400746 <__printf_chk@plt+0x266>
+  400726:       31 db                   xor    %ebx,%ebx
+  400728:       0f 1f 84 00 00 00 00    nopl   0x0(%rax,%rax,1)
+  40072f:       00
+  400730:       4c 89 ea                mov    %r13,%rdx
+  400733:       4c 89 f6                mov    %r14,%rsi
+  400736:       44 89 ff                mov    %r15d,%edi
+  400739:       41 ff 14 dc             callq  *(%r12,%rbx,8)
+  40073d:       48 83 c3 01             add    $0x1,%rbx
+  400741:       48 39 eb                cmp    %rbp,%rbx
+  400744:       75 ea                   jne    400730 <__printf_chk@plt+0x250>
+  400746:       48 83 c4 08             add    $0x8,%rsp
+  40074a:       5b                      pop    %rbx
+  40074b:       5d                      pop    %rbp
+  40074c:       41 5c                   pop    %r12
+  40074e:       41 5d                   pop    %r13
+  400750:       41 5e                   pop    %r14
+  400752:       41 5f                   pop    %r15
+  400754:       c3                      retq
+  400755:       90                      nop
+  400756:       66 2e 0f 1f 84 00 00    nopw   %cs:0x0(%rax,%rax,1)
+  40075d:       00 00 00
+  400760:       f3 c3                   repz retq
+\end{lstlisting}
+观察发现，程序开头调用了\cd{puts}函数，打印了一个字符串，地址为\cd{0x400797}。使用\cd{objdump -s --start-address=0x400790 ./lvl5}查看该地址前后的内容，结果如下：
+\begin{lstlisting}
+Contents of section .rodata:
+ 400790 203d2025 730a006e 6f746869 6e672074   = %s..nothing t
+ 4007a0 6f207365 65206865 726500             o see here.
+ ...
+\end{lstlisting}
+可以看到，打印的字符串为\cd{nothing to see here}，并没有什么有用的信息。但注意到，后面的反汇编代码并未使用，而是继续执行了一段复杂的逻辑，与提示中提到的“Secrets hidden in code unused”相符。
+
+使用\cd{strings}查看文件中的字符串，发现了一段与key有关的字符串：
+\begin{lstlisting}
+key = 0x%08x
+decrypted flag = %s
+\end{lstlisting}
+使用\cd{objdump -s --section=.rodata ./lvl5}查看.rodata段的内容，发现了一段字符串：
+\begin{lstlisting}
+
+./lvl5:     file format elf64-x86-64
+
+Contents of section .rodata:
+ 400770 01000200 6b657920 3d203078 25303878  ....key = 0x%08x
+ 400780 0a006465 63727970 74656420 666c6167  ..decrypted flag
+ 400790 203d2025 730a006e 6f746869 6e672074   = %s..nothing t
+ 4007a0 6f207365 65206865 726500             o see here.
+\end{lstlisting}
+可以看到，地址\cd{0x400770}左右处存放的字符串为
+\cd{key = 0x\%08x}和\cd{decrypted flag = \%s}。
+
+观察反汇编代码，发现在地址\cd{400621}处，将\cd{\$0x400774}放入了\%esi寄存器，而\cd{0x400774}正是字符串\cd{key = 0x\%08x}的地址。
+随后，程序调用了\cd{\_\_printf\_chk}函数，传入的参数即为该字符串。可以推测，程序会打印出一个key值。
+
+继续观察反汇编代码，发现在地址\cd{4006fb}处，将\cd{\$0x400782}放入了\%esi寄存器，而\cd{0x400782}正是字符串\cd{decrypted flag = \%s}的地址。
+随后，程序再次调用了\cd{\_\_printf\_chk}函数，传入的参数即为该字符串。可以推测，程序会打印出一个解密后的flag值。
+
+结合提示“The method of redirection is the key”和
+“Static rather than dynamically”，可以猜测需要直接修改程序的起始地址，使其不打印“nothing to see here”，而是直接跳转到打印key和flag的代码处。此外，不能通过gdb等动态调试工具，而是需要静态修改二进制文件。
+
+观察反汇编代码，可得需要跳转到地址\cd{0x400620}处。使用\cd{readelf -l ./lvl5}查看程序头信息，结果如下：
+\begin{lstlisting}
+
+Elf file type is EXEC (Executable file)
+Entry point 0x400520
+There are 9 program headers, starting at offset 64
+\end{lstlisting}
+可以看到，程序的入口地址为\cd{0x400520}。结合汇编可知，程序入口处调用了\cd{\_\_libc\_start\_main}函数，而\cd{\_\_libc\_start\_main}的第一个参数即为程序的主函数地址，即\cd{0x400500}处。现在只需要修改\cd{\_\_libc\_start\_main}函数的第一个参数为\cd{0x400620}即可。
+
+计算文件偏移，指令地址为\cd{0x400544}，而程序头起始地址为\cd{0x400000}，因此文件偏移为\cd{0x400544 - 0x400000 = 0x53d}，跳过\cd{mov}指令的前三个字节\cd{48 c7 c7}，需要修改的立即数部分偏移为\cd{0x53d + 3 = 0x540}。
+
+使用\cd{xxd}转成文本格式，用vim进行修改，并注意是小端机器。修改前：
+\begin{lstlisting}
+00000530: c7c0 6007 4000 48c7 c1f0 0640 0048 c7c7  ..`.@.H....@.H..
+00000540: 0005 4000 e887 ffff fff4 660f 1f44 0000  ..@.......f..D..
+\end{lstlisting}
+
+修改后：
+\begin{lstlisting}
+00000530: c7c0 6007 4000 48c7 c1f0 0640 0048 c7c7  ..`.@.H....@.H..
+00000540: 2006 4000 e887 ffff fff4 660f 1f44 0000  ..@.......f..D..
+\end{lstlisting}
+
+使用\cd{xxd -r}转回二进制格式，保存为新的文件。运行修改后的文件，得到如下输出：
+\begin{lstlisting}
+key = 0x00400620
+decrypted flag = 0fa355cbec64a05f7a5d050e836b1a1f
+\end{lstlisting}
+最终的flag值为\cd{0fa355cbec64a05f7a5d050e836b1a1f}。对oracle提交该flag，成功进入 Level 6。
+
+%---------------- Level6 ----------------%
+\subsection{Level 6}
+对oracle提交该flag，得到一个lvl6文件，使用\cd{file}命令检查，发现是一个ELF可执行文件。
+运行文件，发现输出为
+\begin{lstlisting}
+2 3 5 7 11 13 17 19 23 29 31 37 41 43 47 53 59 61 67 71 73 79 83 89 97
+\end{lstlisting}
+获取提示，为：
+\begin{lstlisting}
+Find out what I expect, then trace me for a hint
+\end{lstlisting}
+
+首先尝试用\cd{ltrace}跟踪系统调用，结果如下：
+\begin{lstlisting}
+__libc_start_main(0x4005f0, 1, 0x7ffccfa91988, 0x400890 <unfinished ...>
+__printf_chk(1, 0x400947, 2, 100)                                         = 2
+__printf_chk(1, 0x400947, 3, 0x7ffffffe)                                  = 2
+__printf_chk(1, 0x400947, 5, 0x7ffffffe)                                  = 2
+__printf_chk(1, 0x400947, 7, 0x7ffffffe)                                  = 2
+__printf_chk(1, 0x400947, 11, 0x7ffffffe)                                 = 3
+__printf_chk(1, 0x400947, 13, 0x7ffffffd)                                 = 3
+__printf_chk(1, 0x400947, 17, 0x7ffffffd)                                 = 3
+__printf_chk(1, 0x400947, 19, 0x7ffffffd)                                 = 3
+__printf_chk(1, 0x400947, 23, 0x7ffffffd)                                 = 3
+__printf_chk(1, 0x400947, 29, 0x7ffffffd)                                 = 3
+__printf_chk(1, 0x400947, 31, 0x7ffffffd)                                 = 3
+__printf_chk(1, 0x400947, 37, 0x7ffffffd)                                 = 3
+__printf_chk(1, 0x400947, 41, 0x7ffffffd)                                 = 3
+__printf_chk(1, 0x400947, 43, 0x7ffffffd)                                 = 3
+__printf_chk(1, 0x400947, 47, 0x7ffffffd)                                 = 3
+__printf_chk(1, 0x400947, 53, 0x7ffffffd)                                 = 3
+__printf_chk(1, 0x400947, 59, 0x7ffffffd)                                 = 3
+__printf_chk(1, 0x400947, 61, 0x7ffffffd)                                 = 3
+__printf_chk(1, 0x400947, 67, 0x7ffffffd)                                 = 3
+__printf_chk(1, 0x400947, 71, 0x7ffffffd)                                 = 3
+__printf_chk(1, 0x400947, 73, 0x7ffffffd)                                 = 3
+__printf_chk(1, 0x400947, 79, 0x7ffffffd)                                 = 3
+__printf_chk(1, 0x400947, 83, 0x7ffffffd)                                 = 3
+__printf_chk(1, 0x400947, 89, 0x7ffffffd)                                 = 3
+__printf_chk(1, 0x400947, 97, 0x7ffffffd)                                 = 3
+putchar(10, 3, 0, 0x7ffffffd2 3 5 7 11 13 17 19 23 29 31 37 41 43 47 53 59 61 67 71 73 79 83 89 97
+)                                             = 10
++++ exited (status 0) +++
+\end{lstlisting}
+可以看到，程序调用了多次\cd{printf}函数，打印了一系列数字，这些数字正是输出的质数序列。但除此之外，并没有其他有用的信息。
+
+使用\cd{strings}查看文件中的字符串，发现了一段有关参数的字符串：
+\begin{lstlisting}
+DEBUG: argv[1] = %s
+\end{lstlisting}
+
+说明程序可能会根据传入的参数有不同的行为。尝试传入一些参数进行测试，输入\cd{./lvl6 test}，再次跟踪系统调用，发现输出变为：
+\begin{lstlisting}
+__libc_start_main(0x4005f0, 2, 0x7ffe2512d2d8, 0x400890 <unfinished ...>
+strcmp("test", "get_data_addr")                                           = 13
+__printf_chk(1, 0x400947, 2, 100)                                         = 2
+__printf_chk(1, 0x400947, 3, 0x7ffffffe)                                  = 2
+__printf_chk(1, 0x400947, 5, 0x7ffffffe)                                  = 2
+__printf_chk(1, 0x400947, 7, 0x7ffffffe)                                  = 2
+__printf_chk(1, 0x400947, 11, 0x7ffffffe)                                 = 3
+...
+\end{lstlisting}
+可以看到，程序首先比较了传入的参数与字符串\cd{get\_data\_addr}，显然不相等，因此继续执行打印质数的逻辑。尝试传入参数\cd{get\_data\_addr}，输入\cd{./lvl6 get\_data\_addr}，再次跟踪系统调用，发现输出变为：
+\begin{lstlisting}
+__libc_start_main(0x4005f0, 2, 0x7ffcc9879b38, 0x400890 <unfinished ...>
+strcmp("get_data_addr", "get_data_addr")                                  = 0
+__sprintf_chk(0x7ffcc9879630, 1, 1024, 0x400937)                          = 8
+setenv("DATA_ADDR", "0x4006c1", 1)                                        = 0
+__printf_chk(1, 0x400947, 2, 100)                                         = 2
+__printf_chk(1, 0x400947, 3, 0x7ffffffe)                                  = 2
+...
+\end{lstlisting}
+可以看到，程序将环境变量\cd{DATA\_ADDR}设置为了\cd{0x4006c1}，说明该地址处存放了某些重要数据。
+
+使用\cd{objdump -s --start-address=0x4006c1 ./lvl6}查看该地址处的内容，结果暂时看不出有用的数据，改为使用
+\cd{objdump -d --start-address=0x4006c1 ./lvl6}查看反汇编代码，结果如下：
+\begin{lstlisting}
+
+./lvl6:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000004006c1 <.text+0xd1>:
+  4006c1:       2e 29 c6                cs sub %eax,%esi
+  4006c4:       4a 0f 03 a6 ee 2a 30    rex.WX lsl 0x7f302aee(%rsi),%rsp
+  4006cb:       7f
+  4006cc:       ec                      in     (%dx),%al
+  4006cd:       c8 c3 ff 42             enterq $0xffc3,$0x42
+  4006d1:       48 8d ac 24 90 01 00    lea    0x190(%rsp),%rbp
+  4006d8:       00
+  4006d9:       eb 0e                   jmp    4006e9 <__sprintf_chk@plt+0x119>
+  4006db:       0f 1f 44 00 00          nopl   0x0(%rax,%rax,1)
+  4006e0:       48 83 c3 04             add    $0x4,%rbx
+  4006e4:       48 39 dd                cmp    %rbx,%rbp
+...
+\end{lstlisting}
+观察发现，这段代码看起来非常混乱，包含了许多无意义的指令，可能是flag。观察到\cd{0x4006d1}之后的指令变得正常，故直接将\cd{0x4006d1}之前的指令的这些字节提取出来，得到如下十六进制数据：
+\begin{lstlisting}
+2e29c64a0f03a6ee2a307fecc8c3ff42
+\end{lstlisting}
+将其作为flag提交给oracle，成功进入 Level 7。
+
+
+%---------------- Level7 ----------------%
+\subsection{Level 7}
+对oracle提交该flag，得到一个lvl7文件，使用\cd{file}命令检查，结果如下：
+\begin{lstlisting}
+lvl7: gzip compressed data, last modified: Sat Dec  1 17:30:15 2018, from Unix
+\end{lstlisting}
+说明该文件是一个gzip压缩文件。使用\cd{mv ./lvl7 ./lvl7.gz \&\& gunzip ./lvl7.gz}解压，又得到一个lvl7文件。再次使用\cd{file}命令检查，结果如下：
+\begin{lstlisting}
+lvl7: POSIX tar archive (GNU)
+\end{lstlisting}
+使用\cd{tar -xf ./lvl7}解包，得到\cd{stage1}和\cd{stage2.zip}两个文件。使用\cd{file}命令检查\cd{stage1}，结果如下：
+\begin{lstlisting}
+stage1: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 2.6.32, BuildID[sha1]=ac71081a0951af729a4064c1dafbc5713b1537e3, stripped
+\end{lstlisting}
+
+运行\cd{stage1}，发现什么都没输出。尝试解压缩\cd{stage2.zip}，发现需要密码。
+使用objdump进行反汇编，没有收获，直接用\cd{objdump -s}查看字符串，发现了一段字符串：
+\begin{lstlisting}
+Contents of section .rodata:
+ 4005a0 01000200 20532954 411147fa deff4532  .... S)TA.G...E2
+ 4005b0 204b458a 5900                         KE.Y.
+\end{lstlisting}
+显然这段字符串与zip文件的密码有关。
+
+对\cd{stage2}尝试下列密码：
+\begin{itemize}
+     \item \cd{S)TA.G...E2KE.Y}
+     \item \cd{S)TAGE2KEY}
+     \item \cd{STA.G...E2KE.Y}
+     \item \cd{STAGE2KEY}
+\end{itemize}
+
+发现密码为\cd{STAGE2KEY}，成功解压出\cd{stage2}和\cd{tmp}文件，均为ELF可执行文件。
+
+运行\cd{stage2}，发现什么输出如下：
+\begin{lstlisting}
+#include <stdio.h>
+#include <string.h>
+#include <vector>
+#include <algorithm>
+
+int main()
+{
+std::vector<char> hex;
+char q[] = "#include <stdio.h>\n#include <string.h>\n#include <vector>\n#include <algorithm>\n\nint main()\n{\nstd::vector<char> hex;\nchar q[] = \"%s\";\nint i, _0F;\nchar c, qc[4096];\n\nfor(i = 0; i < 32; i++) for(c = '0'; c <= '9'; c++) hex.push_back(c);\nfor(i = 0; i < 32; i++) for(c = 'A'; c <= 'F'; c++) hex.push_back(c);\nstd::srand(55);\nstd::random_shuffle(hex.begin(), hex.end());\n\n_0F = 0;\nfor(i = 0; i < strlen(q); i++)\n{\nif(q[i] == 0xa)\n{\nqc[_0F++] = 0x5c;\nqc[_0F] = 'n';\n}\nelse if(q[i] == 0x22)\n{\nqc[_0F++] = 0x5c;\nqc[_0F] = 0x22;\n}\nelse if(!strncmp(&q[i], \"0F\", 2) && (q[i-1] == '_' || i == 545))\n{\nchar buf[3];\nbuf[0] = q[i];\nbuf[1] = q[i+1];\nbuf[2] = 0;\nunsigned j = strtoul(buf, NULL, 16);\nqc[_0F++] = q[i++] = hex[j];\nqc[_0F] = q[i] = hex[j+1];\n}\nelse qc[_0F] = q[i];\n_0F++;\n}\nqc[_0F] = 0;\n\nprintf(q, qc);\n\nreturn 0;\n}\n";
+int i, _0F;
+char c, qc[4096];
+
+for(i = 0; i < 32; i++) for(c = '0'; c <= '9'; c++) hex.push_back(c);
+for(i = 0; i < 32; i++) for(c = 'A'; c <= 'F'; c++) hex.push_back(c);
+std::srand(55);
+std::random_shuffle(hex.begin(), hex.end());
+
+_0F = 0;
+for(i = 0; i < strlen(q); i++)
+{
+if(q[i] == 0xa)
+{
+qc[_0F++] = 0x5c;
+qc[_0F] = 'n';
+}
+else if(q[i] == 0x22)
+{
+qc[_0F++] = 0x5c;
+qc[_0F] = 0x22;
+}
+else if(!strncmp(&q[i], "0F", 2) && (q[i-1] == '_' || i == 545))
+{
+char buf[3];
+buf[0] = q[i];
+buf[1] = q[i+1];
+buf[2] = 0;
+unsigned j = strtoul(buf, NULL, 16);
+qc[_0F++] = q[i++] = hex[j];
+qc[_0F] = q[i] = hex[j+1];
+}
+else qc[_0F] = q[i];
+_0F++;
+}
+qc[_0F] = 0;
+
+printf(q, qc);
+
+return 0;
+}
+\end{lstlisting}
+
+运行\cd{tmp}，发现输出与\cd{stage2}完全相同。
+
+将\cd{stage2}的输出保存为cpp文件，编译运行，得到结果如下：
+\begin{lstlisting}
+#include <stdio.h>
+#include <string.h>
+#include <vector>
+#include <algorithm>
+
+int main()
+{
+std::vector<char> hex;
+char q[] = "#include <stdio.h>\n#include <string.h>\n#include <vector>\n#include <algorithm>\n\nint main()\n{\nstd::vector<char> hex;\nchar q[] = \"%s\";\nint i, _25;\nchar c, qc[4096];\n\nfor(i = 0; i < 32; i++) for(c = '0'; c <= '9'; c++) hex.push_back(c);\nfor(i = 0; i < 32; i++) for(c = 'A'; c <= 'F'; c++) hex.push_back(c);\nstd::srand(55);\nstd::random_shuffle(hex.begin(), hex.end());\n\n_25 = 0;\nfor(i = 0; i < strlen(q); i++)\n{\nif(q[i] == 0xa)\n{\nqc[_25++] = 0x5c;\nqc[_25] = 'n';\n}\nelse if(q[i] == 0x22)\n{\nqc[_25++] = 0x5c;\nqc[_25] = 0x22;\n}\nelse if(!strncmp(&q[i], \"25\", 2) && (q[i-1] == '_' || i == 545))\n{\nchar buf[3];\nbuf[0] = q[i];\nbuf[1] = q[i+1];\nbuf[2] = 0;\nunsigned j = strtoul(buf, NULL, 16);\nqc[_25++] = q[i++] = hex[j];\nqc[_25] = q[i] = hex[j+1];\n}\nelse qc[_25] = q[i];\n_25++;\n}\nqc[_25] = 0;\n\nprintf(q, qc);\n\nreturn 0;\n}\n";
+int i, _25;
+char c, qc[4096];
+
+for(i = 0; i < 32; i++) for(c = '0'; c <= '9'; c++) hex.push_back(c);
+for(i = 0; i < 32; i++) for(c = 'A'; c <= 'F'; c++) hex.push_back(c);
+std::srand(55);
+std::random_shuffle(hex.begin(), hex.end());
+
+_25 = 0;
+for(i = 0; i < strlen(q); i++)
+{
+if(q[i] == 0xa)
+{
+qc[_25++] = 0x5c;
+qc[_25] = 'n';
+}
+else if(q[i] == 0x22)
+{
+qc[_25++] = 0x5c;
+qc[_25] = 0x22;
+}
+else if(!strncmp(&q[i], "25", 2) && (q[i-1] == '_' || i == 545))
+{
+char buf[3];
+buf[0] = q[i];
+buf[1] = q[i+1];
+buf[2] = 0;
+unsigned j = strtoul(buf, NULL, 16);
+qc[_25++] = q[i++] = hex[j];
+qc[_25] = q[i] = hex[j+1];
+}
+else qc[_25] = q[i];
+_25++;
+}
+qc[_25] = 0;
+
+printf(q, qc);
+
+return 0;
+}
+\end{lstlisting}
+
+发现仍然是产生代码的过程。使用\cd{diff}对比两次代码，结果如下：
+\begin{lstlisting}
+9,10c9,10
+< char q[] = "#include <stdio.h>\n#include <string.h>\n#include <vector>\n#include <algorithm>\n\nint main()\n{\nstd::vector<char> hex;\nchar q[] = \"%s\";\nint i, _0F;\nchar c, qc[4096];\n\nfor(i = 0; i < 32; i++) for(c = '0'; c <= '9'; c++) hex.push_back(c);\nfor(i = 0; i < 32; i++) for(c = 'A'; c <= 'F'; c++) hex.push_back(c);\nstd::srand(55);\nstd::random_shuffle(hex.begin(), hex.end());\n\n_0F = 0;\nfor(i = 0; i < strlen(q); i++)\n{\nif(q[i] == 0xa)\n{\nqc[_0F++] = 0x5c;\nqc[_0F] = 'n';\n}\nelse if(q[i] == 0x22)\n{\nqc[_0F++] = 0x5c;\nqc[_0F] = 0x22;\n}\nelse if(!strncmp(&q[i], \"0F\", 2) && (q[i-1] == '_' || i == 545))\n{\nchar buf[3];\nbuf[0] = q[i];\nbuf[1] = q[i+1];\nbuf[2] = 0;\nunsigned j = strtoul(buf, NULL, 16);\nqc[_0F++] = q[i++] = hex[j];\nqc[_0F] = q[i] = hex[j+1];\n}\nelse qc[_0F] = q[i];\n_0F++;\n}\nqc[_0F] = 0;\n\nprintf(q, qc);\n\nreturn 0;\n}\n";
+< int i, _0F;
+---
+> char q[] = "#include <stdio.h>\n#include <string.h>\n#include <vector>\n#include <algorithm>\n\nint main()\n{\nstd::vector<char> hex;\nchar q[] = \"%s\";\nint i, _25;\nchar c, qc[4096];\n\nfor(i = 0; i < 32; i++) for(c = '0'; c <= '9'; c++) hex.push_back(c);\nfor(i = 0; i < 32; i++) for(c = 'A'; c <= 'F'; c++) hex.push_back(c);\nstd::srand(55);\nstd::random_shuffle(hex.begin(), hex.end());\n\n_25 = 0;\nfor(i = 0; i < strlen(q); i++)\n{\nif(q[i] == 0xa)\n{\nqc[_25++] = 0x5c;\nqc[_25] = 'n';\n}\nelse if(q[i] == 0x22)\n{\nqc[_25++] = 0x5c;\nqc[_25] = 0x22;\n}\nelse if(!strncmp(&q[i], \"25\", 2) && (q[i-1] == '_' || i == 545))\n{\nchar buf[3];\nbuf[0] = q[i];\nbuf[1] = q[i+1];\nbuf[2] = 0;\nunsigned j = strtoul(buf, NULL, 16);\nqc[_25++] = q[i++] = hex[j];\nqc[_25] = q[i] = hex[j+1];\n}\nelse qc[_25] = q[i];\n_25++;\n}\nqc[_25] = 0;\n\nprintf(q, qc);\n\nreturn 0;\n}\n";
+> int i, _25;
+18c18
+< _0F = 0;
+---
+> _25 = 0;
+23,24c23,24
+< qc[_0F++] = 0x5c;
+< qc[_0F] = 'n';
+---
+> qc[_25++] = 0x5c;
+> qc[_25] = 'n';
+28,29c28,29
+< qc[_0F++] = 0x5c;
+< qc[_0F] = 0x22;
+---
+> qc[_25++] = 0x5c;
+> qc[_25] = 0x22;
+31c31
+< else if(!strncmp(&q[i], "0F", 2) && (q[i-1] == '_' || i == 545))
+---
+> else if(!strncmp(&q[i], "25", 2) && (q[i-1] == '_' || i == 545))
+38,39c38,39
+< qc[_0F++] = q[i++] = hex[j];
+< qc[_0F] = q[i] = hex[j+1];
+---
+> qc[_25++] = q[i++] = hex[j];
+> qc[_25] = q[i] = hex[j+1];
+41,42c41,42
+< else qc[_0F] = q[i];
+< _0F++;
+---
+> else qc[_25] = q[i];
+> _25++;
+44c44
+< qc[_0F] = 0;
+---
+> qc[_25] = 0;
+\end{lstlisting}
+可以看到，唯一变化的地方是将变量名\cd{\_0F}改为了\cd{\_25}，以及相关的字符串匹配也从\cd{"0F"}改为了\cd{"25"}。
+
+继续将第二次输出保存为cpp文件，编译运行，得到结果第二次输出的代码进行\cd{diff}，结果如下：
+\begin{lstlisting}
+9,10c9,10
+< char q[] = "#include <stdio.h>\n#include <string.h>\n#include <vector>\n#include <algorithm>\n\nint main()\n{\nstd::vector<char> hex;\nchar q[] = \"%s\";\nint i, _25;\nchar c, qc[4096];\n\nfor(i = 0; i < 32; i++) for(c = '0'; c <= '9'; c++) hex.push_back(c);\nfor(i = 0; i < 32; i++) for(c = 'A'; c <= 'F'; c++) hex.push_back(c);\nstd::srand(55);\nstd::random_shuffle(hex.begin(), hex.end());\n\n_25 = 0;\nfor(i = 0; i < strlen(q); i++)\n{\nif(q[i] == 0xa)\n{\nqc[_25++] = 0x5c;\nqc[_25] = 'n';\n}\nelse if(q[i] == 0x22)\n{\nqc[_25++] = 0x5c;\nqc[_25] = 0x22;\n}\nelse if(!strncmp(&q[i], \"25\", 2) && (q[i-1] == '_' || i == 545))\n{\nchar buf[3];\nbuf[0] = q[i];\nbuf[1] = q[i+1];\nbuf[2] = 0;\nunsigned j = strtoul(buf, NULL, 16);\nqc[_25++] = q[i++] = hex[j];\nqc[_25] = q[i] = hex[j+1];\n}\nelse qc[_25] = q[i];\n_25++;\n}\nqc[_25] = 0;\n\nprintf(q, qc);\n\nreturn 0;\n}\n";
+< int i, _25;
+---
+> char q[] = "#include <stdio.h>\n#include <string.h>\n#include <vector>\n#include <algorithm>\n\nint main()\n{\nstd::vector<char> hex;\nchar q[] = \"%s\";\nint i, _E5;\nchar c, qc[4096];\n\nfor(i = 0; i < 32; i++) for(c = '0'; c <= '9'; c++) hex.push_back(c);\nfor(i = 0; i < 32; i++) for(c = 'A'; c <= 'F'; c++) hex.push_back(c);\nstd::srand(55);\nstd::random_shuffle(hex.begin(), hex.end());\n\n_E5 = 0;\nfor(i = 0; i < strlen(q); i++)\n{\nif(q[i] == 0xa)\n{\nqc[_E5++] = 0x5c;\nqc[_E5] = 'n';\n}\nelse if(q[i] == 0x22)\n{\nqc[_E5++] = 0x5c;\nqc[_E5] = 0x22;\n}\nelse if(!strncmp(&q[i], \"E5\", 2) && (q[i-1] == '_' || i == 545))\n{\nchar buf[3];\nbuf[0] = q[i];\nbuf[1] = q[i+1];\nbuf[2] = 0;\nunsigned j = strtoul(buf, NULL, 16);\nqc[_E5++] = q[i++] = hex[j];\nqc[_E5] = q[i] = hex[j+1];\n}\nelse qc[_E5] = q[i];\n_E5++;\n}\nqc[_E5] = 0;\n\nprintf(q, qc);\n\nreturn 0;\n}\n";
+> int i, _E5;
+18c18
+< _25 = 0;
+---
+> _E5 = 0;
+23,24c23,24
+< qc[_25++] = 0x5c;
+< qc[_25] = 'n';
+---
+> qc[_E5++] = 0x5c;
+> qc[_E5] = 'n';
+28,29c28,29
+< qc[_25++] = 0x5c;
+< qc[_25] = 0x22;
+---
+> qc[_E5++] = 0x5c;
+> qc[_E5] = 0x22;
+31c31
+< else if(!strncmp(&q[i], "25", 2) && (q[i-1] == '_' || i == 545))
+---
+> else if(!strncmp(&q[i], "E5", 2) && (q[i-1] == '_' || i == 545))
+38,39c38,39
+< qc[_25++] = q[i++] = hex[j];
+< qc[_25] = q[i] = hex[j+1];
+---
+> qc[_E5++] = q[i++] = hex[j];
+> qc[_E5] = q[i] = hex[j+1];
+41,42c41,42
+< else qc[_25] = q[i];
+< _25++;
+---
+> else qc[_E5] = q[i];
+> _E5++;
+44c44
+< qc[_25] = 0;
+---
+> qc[_E5] = 0;
+\end{lstlisting}
+可以看到，唯一变化的地方是将变量名\cd{\_25}改为了\cd{\_E5}，以及相关的字符串匹配也从\cd{"25"}改为了\cd{"E5"}。
+
+推测，获取flag的过程需要多次运行该程序，每次将变量名和字符串匹配替换为上一次输出中的变量名和字符串匹配，直到无法继续为止。
+
+通过多次重复该过程，将每次被替换的变量名拼接起来，尝试18次后得到如下结果：
+\begin{lstlisting}
+0F25E512A7763EEFB7696B3AEDA1F964703E..
+\end{lstlisting}
+由于程序无限循环，故不再继续操作，转而尝试由短到长依次作为flag提交，如\cd{0F}、\cd{0F25}等。发现取前32个字符（即\cd{0F25E512A7763EEFB7696B3AEDA1F96470}）作为flag提交给oracle，成功进入 Level 8.
+
+%---------------- Level8 ----------------%
+\subsection{Level 8}
+
+对oracle提交该flag，得到一个lvl8文件，使用\cd{file}命令检查，结果如下：
+\begin{lstlisting}
+lvl8: ASCII text, with very long lines
+\end{lstlisting}
+
+获取提示，内容如下：
+\begin{lstlisting}
+Sometimes a byte is a bit
+\end{lstlisting}
+
+用\cd{head -n 10 lvl8}查看文件的前几行，结果如下：
+\begin{lstlisting}
+lOrem iPsuM doLOr SIT AmEt, conseCTETur adipIscing elit. maecenas eget augue sed leo suscipit ultrICiES sed blandit urna. sed ut risus vitAe Ligula semper scelerisque. fusce et UlTRices telluS, non commodo elit. nullA fACilisi. inteGer pharetra eu massa et ultrIces. nunc dignISsim nisl eu nulla ultricies venenatis. fusce tincidUnT NibH risuS, IN VulputaTe libero congue A. cuRabituR eST diam, lacinia vel placeRat Eget, seMpER nec enim.
+
+proin turpis metus, finibus in porttitor sed, tempor nec ante. nulla ornare volutpat mi, siT AMET VOlUTPAT NUNC. AENEAN VITAE JUSTO IN EX SUSCIPIT PHARETRA. NAM NULLA ERAT, CONGUE eGET QUAM NON, PLACErAT CONSEqUAT RISUs. PROIN QUIS ULTRICeS ODIO. SED AT PHAREtRA QUAM, INTERDUM CoNSECTETuR EROS. SED DOLOR LACUS, VEHICuLA ALIQUeT IACULIs SIT AMET, PRETIUM ViTAE NISI. pHASELLUs AT EX SAGITTIS, ACCUMSAN IPSuM AT, BLANdIT QUAM. MaURIS FERmENTUM VEsTIBULUM vARIUS. PElLENTESQUE CONVALlIS VITAE mI SIT AMEt EUISMOD. dONEC CONsECTETUR tELLUS FAuCIBUS ACcUMSAN EUISMOD. DONeC ULTRICiES RHONCuS ARCU, UT mOLESTIE sEM CONGUe EGET. NULlAM POSUERE LECTUS aC VENENAtIS SEMPEr. PROIN AT nIBH DOLOr.
+
+NULLA PReTIUM MOLeSTIE CONgUE. VIVAMuS EGET LIgULA QUIS tURPIS SAgITTIS RHoNCUS NON uT LECTUS. pHASELLUs id purus ac quam aliquam viverra vitae in massa. donec quis dictum ex. suspendisse ut interdum sem. quisque cursus viverra nisi ac ultrices. in hac habitasse platea dictumst. pellentesque feugiat sodales turpis, nec pretium leo efficitur a.
+\end{lstlisting}
+
+可以看到，文件内容为一段混合大小写字母的文本，推测大写字母代表1，小写字母代表0，组成二进制数据。
+
+编写一个简单的Python脚本，将大写字母转换为1，小写字母转换为0：
+\begin{lstlisting}[language=Python]
+#!/usr/bin/python
+import sys
+with open('lvl8', 'r') as f:
+    text = f.read()
+
+binary = ''.join(['1' if c.isupper() else '0' for c in text if c.isalpha()])
+
+result = ''
+for i in range(0, len(binary), 8):
+    byte = binary[i:i+8]
+    if len(byte) == 8:
+        result += chr(int(byte, 2))
+
+with open('lvl8-out', 'w') as f:
+    f.write(result)
+\end{lstlisting}
+
+运行该脚本，得到一个\cd{lvl8-out}文件。使用\cd{file}命令检查，结果如下：
+\begin{lstlisting}
+lvl8-out: PC bitmap, Windows 3.x format, 300 x 300 x 24
+\end{lstlisting}
+
+说明该文件是一个位图文件。将其重命名为\cd{lvl8-out.bmp}，发送到Windows系统中查看，内容如下：
+\begin{figure}[H]
+     \centering
+     \includegraphics[width=0.4\textwidth]{./lvl8-out.png}
+     \caption{Level 8 位图图片}
+     \label{fig:lvl8-bmp}
+\end{figure}
+
+首先写一个python脚本，提取图片中的像素值：
+\begin{lstlisting}[language=Python]
+from PIL import Image
+
+filename = "lvl8-out.bmp"
+
+img = Image.open(filename).convert("RGB")
+unique_colors = set(img.getdata())
+
+print(f"文件 {filename} 中的颜色")
+for i, color in enumerate(unique_colors):
+    hex_color = f"#{color[0]:02X}{color[1]:02X}{color[2]:02X}"
+    print(f"{hex_color}")
+\end{lstlisting}
+运行该脚本，得到图片中包含的颜色如下：
+\begin{lstlisting}
+文件 lvl8-out.bmp 中的颜色
+#FFFF00
+#3A3A3B
+#FFFEFF
+#000100
+#FEFF00
+#54AA00
+#FEFE01
+#000001
+#55AB00
+#010001
+#FEFEFE
+#010100
+#3B3A3A
+#3A3A3A
+#FFFE01
+#FFFEFE
+#FFFFFF
+#55AA01
+#54AB01
+#FEFFFF
+#3A3B3B
+#FEFE00
+#000000
+#3B3B3B
+#010000
+#FFFE00
+#FFD5B0
+#FFFF01
+#55AA00
+#FEFF01
+#000101
+#54AB00
+#5E4106
+#FFFFFE
+#FEFFFE
+#3A3B3A
+#54AA01
+#3B3A3B
+#55AB01
+#3B3B3A
+#FEFEFF
+#010101
+\end{lstlisting}
+
+观察发现，很多颜色的非常相近，推测是LSB隐写。使用如下python代码：
+\begin{lstlisting}[language=Python]
+def extract_bits():
+    # 硬编码文件名
+    filename = "lvl8-out.bmp"
+
+    with open(filename, "rb") as f:
+        # 跳过BMP文件头
+        bmp_header_size = 54
+        f.read(bmp_header_size)
+        pixel_data = f.read()
+
+        # 提取每个字节的最低位
+        bit_string = "".join(str(byte & 1) for byte in pixel_data)
+
+        print(f"提取的比特位数量: {len(bit_string)}")
+        print(f"前100个比特位: {bit_string[:100]}")
+
+        # 直接写入二进制文件
+        with open("output.bin", "wb") as out_file:
+            # 补零到8的倍数
+            padded_bits = bit_string.ljust((len(bit_string) + 7) // 8 * 8, "0")
+            # 转换为字节并写入
+            bytes_data = bytes(
+                int(padded_bits[i : i + 8], 2) for i in range(0, len(padded_bits), 8)
+            )
+            out_file.write(bytes_data)
+
+        print(f"已写入二进制文件: output.bin")
+        print(f"文件大小: {len(bytes_data)} 字节")
+
+        return bit_string
+
+
+if __name__ == "__main__":
+    extract_bits()
+\end{lstlisting}
+跳过BMP文件头，并提取每个字节的最低位，保存为\cd{output.bin}文件。使用\cd{file output.bin}检查文件类型，结果如下：
+\begin{lstlisting}
+.\output.bin: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 2.6.32, BuildID[sha1]=3f43c1bc1bc2d1dccc12d2fbb1cb83347e8cb3b4, not stripped
+\end{lstlisting}
+说明该文件是一个ELF可执行文件。重命名为\cd{output}，发送回Linux系统中运行，发现没有输出。使用\cd{objdump}查看反汇编，发现\cd{main}函数中有如下代码：
+\begin{lstlisting}
+00000000004005d6 <main>:
+  4005d6:       55                      push   %rbp
+  4005d7:       48 89 e5                mov    %rsp,%rbp
+  4005da:       48 83 ec 30             sub    $0x30,%rsp
+  4005de:       89 7d dc                mov    %edi,-0x24(%rbp)
+  4005e1:       48 89 75 d0             mov    %rsi,-0x30(%rbp)
+  4005e5:       be 00 10 00 00          mov    $0x1000,%esi
+  4005ea:       bf 00 10 00 00          mov    $0x1000,%edi
+  4005ef:       e8 bc fe ff ff          callq  4004b0 <memalign@plt>
+  4005f4:       48 89 45 f0             mov    %rax,-0x10(%rbp)
+  4005f8:       48 8b 45 f0             mov    -0x10(%rbp),%rax
+  4005fc:       ba 03 00 00 00          mov    $0x3,%edx
+  400601:       be 00 10 00 00          mov    $0x1000,%esi
+  400606:       48 89 c7                mov    %rax,%rdi
+  400609:       e8 b2 fe ff ff          callq  4004c0 <mprotect@plt>
+  40060e:       8b 05 a0 0a 20 00       mov    0x200aa0(%rip),%eax        # 6010b4 <flag_bin_len>
+  400614:       89 c2                   mov    %eax,%edx
+  400616:       48 8b 45 f0             mov    -0x10(%rbp),%rax
+  40061a:       be 60 10 60 00          mov    $0x601060,%esi
+  40061f:       48 89 c7                mov    %rax,%rdi
+  400622:       e8 79 fe ff ff          callq  4004a0 <memcpy@plt>
+  400627:       8b 05 87 0a 20 00       mov    0x200a87(%rip),%eax        # 6010b4 <flag_bin_len>
+  40062d:       89 c2                   mov    %eax,%edx
+  40062f:       48 8b 45 f0             mov    -0x10(%rbp),%rax
+  400633:       48 01 d0                add    %rdx,%rax
+  400636:       c6 00 c3                movb   $0xc3,(%rax)
+  400639:       c7 45 ec 00 00 00 00    movl   $0x0,-0x14(%rbp)
+  400640:       eb 26                   jmp    400668 <main+0x92>
+  400642:       8b 45 ec                mov    -0x14(%rbp),%eax
+  400645:       48 63 d0                movslq %eax,%rdx
+  400648:       48 8b 45 f0             mov    -0x10(%rbp),%rax
+  40064c:       48 01 d0                add    %rdx,%rax
+  40064f:       8b 55 ec                mov    -0x14(%rbp),%edx
+  400652:       48 63 ca                movslq %edx,%rcx
+  400655:       48 8b 55 f0             mov    -0x10(%rbp),%rdx
+  400659:       48 01 ca                add    %rcx,%rdx
+  40065c:       0f b6 12                movzbl (%rdx),%edx
+  40065f:       83 f2 cc                xor    $0xffffffcc,%edx
+  400662:       88 10                   mov    %dl,(%rax)
+  400664:       83 45 ec 01             addl   $0x1,-0x14(%rbp)
+  400668:       8b 55 ec                mov    -0x14(%rbp),%edx
+  40066b:       8b 05 43 0a 20 00       mov    0x200a43(%rip),%eax        # 6010b4 <flag_bin_len>
+  400671:       39 c2                   cmp    %eax,%edx
+  400673:       72 cd                   jb     400642 <main+0x6c>
+  400675:       48 8b 45 f0             mov    -0x10(%rbp),%rax
+  400679:       ba 04 00 00 00          mov    $0x4,%edx
+  40067e:       be 00 10 00 00          mov    $0x1000,%esi
+  400683:       48 89 c7                mov    %rax,%rdi
+  400686:       e8 35 fe ff ff          callq  4004c0 <mprotect@plt>
+  40068b:       48 8b 45 f0             mov    -0x10(%rbp),%rax
+  40068f:       8b 15 1f 0a 20 00       mov    0x200a1f(%rip),%edx        # 6010b4 <flag_bin_len>
+  400695:       89 d2                   mov    %edx,%edx
+  400697:       48 01 d0                add    %rdx,%rax
+  40069a:       48 89 45 f8             mov    %rax,-0x8(%rbp)
+  40069e:       48 8b 55 f8             mov    -0x8(%rbp),%rdx
+  4006a2:       b8 00 00 00 00          mov    $0x0,%eax
+  4006a7:       ff d2                   callq  *%rdx
+  4006a9:       b8 00 00 00 00          mov    $0x0,%eax
+  4006ae:       c9                      leaveq
+  4006af:       c3                      retq
+\end{lstlisting}
+分析可知，程序首先分配了一段内存，并将\cd{0x601060}地址处的数据复制到该内存中，然后对数据进行与\cd{0xffffffcc}进行异或，最后通过函数指针调用了处理后的数据，类似JIT执行。不过，程序没有调用\cd{puts}等输出函数，说明结果可能不是直接输出的字符串。
+
+使用gdb，在\cd{0x400675}处打断点，运行后，使用\cd{x/wx 0x6010b4}查看\cd{flag\_bin\_len}的值，结果如下：
+\begin{lstlisting}
+0x6010b4 <flag_bin_len>:        0x00000053
+\end{lstlisting}
+说明长度为83字节。继续使用\cd{x/83bx 0x601060}查看数据内容，结果如下：
+\begin{lstlisting}
+0x601060 <flag_bin>:    0x9c    0x9d    0x9e    0x9a    0x9b    0x74    0xcd    0xcc
+0x601068 <flag_bin+8>:  0xcc    0xcc    0x73    0xcd    0xcc    0xcc    0xcc    0x84
+0x601070 <flag_bin+16>: 0x41    0xf9    0xd4    0xcc    0xcc    0xcc    0x84    0x47
+0x601078 <flag_bin+24>: 0xd9    0xfe    0xcc    0xcc    0xcc    0xc3    0xc9    0x93
+0x601080 <flag_bin+32>: 0x92    0x96    0x95    0x94    0x74    0xf0    0xcc    0xcc
+0x601088 <flag_bin+40>: 0xcc    0x84    0xfd    0x33    0xc3    0xc9    0xfe    0xfe
+0x601090 <flag_bin+48>: 0xff    0xf9    0xad    0xfa    0xae    0xfe    0xfd    0xfe
+0x601098 <flag_bin+56>: 0xff    0xf8    0xfc    0xf8    0xf8    0xfa    0xf5    0xaa
+0x6010a0 <flag_bin+64>: 0xf8    0xad    0xae    0xaf    0xa9    0xfb    0xfd    0xae
+0x6010a8 <flag_bin+72>: 0xfd    0xa8    0xa8    0xfe    0xf5    0xaa    0xcc    0xec
+0x6010b0 <flag_bin+80>: 0xcc    0xcc    0xcc
+\end{lstlisting}
+说明这就是加密的数据。使用如下python代码，对数据进行异或解密：
+\begin{lstlisting}[language=Python]
+encrypted = [
+    0x9c,0x9d,0x9e,0x9a,0x9b,0x74,0xcd,0xcc,0xcc,0xcc,0x73,0xcd,0xcc,0xcc,0xcc,0x84,
+    0x41,0xf9,0xd4,0xcc,0xcc,0xcc,0x84,0x47,0xd9,0xfe,0xcc,0xcc,0xcc,0xc3,0xc9,0x93,
+    0x92,0x96,0x95,0x94,0x74,0xf0,0xcc,0xcc,0xcc,0x84,0xfd,0x33,0xc3,0xc9,0xfe,0xfe,
+    0xff,0xf9,0xad,0xfa,0xae,0xfe,0xfd,0xfe,0xff,0xf8,0xfc,0xf8,0xf8,0xfa,0xf5,0xaa,
+    0xf8,0xad,0xae,0xaf,0xa9,0xfb,0xfd,0xae,0xfd,0xa8,0xa8,0xfe,0xf5,0xaa,0xcc,0xec,
+    0xcc,0xcc,0xcc
+]
+
+decrypted = ''.join(chr(b ^ 0xCC) for b in encrypted[:83])
+print(decrypted)
+\end{lstlisting}
+运行该脚本，得到解密后的内容如下：
+\begin{lstlisting}
+PQRVW??H?5H?2_^ZYX?<H1?2235a6b2123404469f4abce71b1dd29f
+\end{lstlisting}
+很明显，从``\cd{2235}''开始才是flag内容，前面的部分是干扰数据。提取出flag部分，得到最终flag如下：
+\begin{lstlisting}
+2235a6b2123404469f4abce71b1dd29f
+\end{lstlisting}
+对该flag提交给oracle，成功完成所有关卡。
+
+
+%---------- 总结与思考 ----------%
+% \section{总结与思考}
+% 总结各关卡实验过程中遇到的问题、解决方案及后续可改进方向。
+
+%==============================%
+\end{document}
+%==============================%
